@@ -777,7 +777,7 @@ The period nearest the block is the one that overlaps it the most. When a readin
 
 A tie goes to the earlier period, so with readings three hours off each block gets the period starting three hours before it, and no period's rain is counted for two blocks. The search crosses midnight (a 21:00–03:00 period can serve the next day's 00–06 block). A block that no period overlaps has no symbol and no rain; development builds warn.
 
-The day's high and low (Five Days, the day-detail summary) and its top wind still come from the raw readings, as does the day's symbol in Five Days. On Today, blocks that have ended are left out, and the current block is shown whole.
+The day's high and low (Five Days, the day-detail summary) and its top wind still come from the raw readings, as does the day's symbol in Five Days. On Today, blocks that have ended are left out, the current block is shown whole, and the Night part is tonight: the 00–06 block after the evening (the first block of tomorrow), so it shows all day.
 
 The day-detail screen shows a summary card (the day's temperature range from the raw readings, symbol and a plain line), then the day parts, following the day's steps, which in this mode are its six-hour blocks: Night 00–06, Morning 06–12, Afternoon 12–18, Evening 18–24. Each part shows its block's average temperature and its condition in words, with no rain amount. There is no hour-by-hour breakdown: the day parts are the breakdown.
 

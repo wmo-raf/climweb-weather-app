@@ -36,7 +36,8 @@ const RANGE: Record<DayPart, [number, number]> = {
 };
 
 // In sparse mode a day's steps are its six-hour blocks (00–06, 06–12,
-// 12–18, 18–24), and each part is one of them.
+// 12–18, 18–24), and each part is one of them. Night is the 00–06 block
+// after the evening, i.e. on the next date (see getDayParts).
 const BLOCK_RANGE: Record<DayPart, [number, number]> = {
   morning: [6, 12],
   afternoon: [12, 18],
@@ -65,11 +66,22 @@ export function getDayParts(daySummary: ForecastDayRecord): Partial<Record<DayPa
   // Read at call time, so tests can switch it.
   const ranges = SPARSE_FORECAST ? BLOCK_RANGE : RANGE;
 
+  // Dates in the forecast's own time zone, for sparse mode's Night.
+  const dateOf = (iso: string) => DateTime.fromISO(iso, { setZone: true }).toISODate();
+  const date = dateOf(daySummary.day);
+  const nextDate = DateTime.fromISO(daySummary.day, { setZone: true }).plus({ days: 1 }).toISODate();
+
   for (const part of DAY_PARTS) {
     const [start, end] = ranges[part];
     const stepsInRange = daySummary.steps.filter(s => {
-      const hour = DateTime.fromISO(s.time).hour;
-      return hour >= start && hour < end;
+      // Sparse blocks are read in the forecast's own time zone, like their
+      // dates; hourly steps as before, in the phone's.
+      const hour = SPARSE_FORECAST ? DateTime.fromISO(s.time, { setZone: true }).hour : DateTime.fromISO(s.time).hour;
+      if (!(hour >= start && hour < end)) return false;
+      if (!SPARSE_FORECAST) return true;
+      // Sparse: Night is tonight (the next date's 00–06 block, which the
+      // caller adds to the day's steps), never the date's own 00–06.
+      return dateOf(s.time) === (part === 'night' ? nextDate : date);
     });
 
     if (!stepsInRange.length) continue;
