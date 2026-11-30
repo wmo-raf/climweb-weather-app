@@ -197,8 +197,18 @@ const MainScreen = () => {
     // In sparse mode today's steps are six-hour blocks: keep the ones that
     // haven't ended, so the first is the block covering now (shown whole)
     // and parts that are over drop out, as past hours do on hourly screens.
+    // Tonight's 00–06 block, the first of tomorrow, is added for the Night
+    // part, so it shows all day.
+    const tomorrowRecord = forecast.days.find(d => DateTime.fromISO(d.day).hasSame(today.plus({ days: 1 }), "day"));
+    const tonight = tomorrowRecord?.steps.find(s => DateTime.fromISO(s.time, { setZone: true }).hour === 0);
     const todaySummary = todayRecord && SPARSE_FORECAST
-      ? { ...todayRecord, steps: todayRecord.steps.filter(s => DateTime.fromISO(s.time).plus({ hours: s.period ?? 6 }) > DateTime.now()) }
+      ? {
+          ...todayRecord,
+          steps: [
+            ...todayRecord.steps.filter(s => DateTime.fromISO(s.time).plus({ hours: s.period ?? 6 }) > DateTime.now()),
+            ...(tonight ? [tonight] : []),
+          ],
+        }
       : todayRecord;
 
     if (isXL && todaySummary) {
