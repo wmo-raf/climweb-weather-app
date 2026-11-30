@@ -16,7 +16,10 @@
     "moduleNameMapper": {
       "^\\./plugin-discovery$": "<rootDir>/plugins/plugin-discovery.node.ts",
       "^\\./language-files$": "<rootDir>/lib/localization/translations/language-files.node.ts"
-    }
+    },
+    "setupFiles": [
+      "<rootDir>/jest.setup.ts"
+    ]
   },
   "dependencies": {
     "@expo-google-fonts/open-sans": "^0.4.2",

@@ -97,18 +97,17 @@ export type MarinePart = {
 };
 
 // Morning 06–12, Afternoon 12–18, Evening 18–00 and Night 00–06 (the night
-// after the evening), in time zone `tz`. A part takes only the steps that
+// after the evening), in the app timezone. A part takes only the steps that
 // start inside it. With `now`, steps that have already ended are left out,
 // so a part that is over (Morning after 12:00) has none. A part with no
 // steps is null.
 export function partsOfDay(
   series: ForecastStepRecord[],
   date: DateTime | string,
-  tz: string,
   now?: DateTime,
 ): (MarinePart | null)[] {
-  const day = (typeof date === 'string' ? DateTime.fromISO(date, { zone: tz }) : date.setZone(tz)).startOf('day');
-  const steps = [...stepsForDay(series, day, tz), ...stepsForDay(series, day.plus({ days: 1 }), tz)]
+  const day = (typeof date === 'string' ? DateTime.fromISO(date) : date).startOf('day');
+  const steps = [...stepsForDay(series, day), ...stepsForDay(series, day.plus({ days: 1 }))]
     .filter(step => !now || DateTime.fromISO(step.end) > now);
 
   return PART_WINDOWS.map(({ name, from, to, nextDay }) => {
@@ -300,7 +299,7 @@ const contiguous = (parts: PartSummary[]) =>
 // "Strong wind from 12 to 6 pm." / "Strong wind this morning and evening."
 function timedSentence(t: Translate, keyBase: string, parts: PartSummary[]): string {
   if (parts.length <= 2 && !contiguous(parts)) return t(`${keyBase}.when`, { when: whenPhrase(t, parts) });
-  const span = spanTimes(t, DateTime.fromISO(parts[0].start, { setZone: true }), DateTime.fromISO(parts[parts.length - 1].end, { setZone: true }));
+  const span = spanTimes(t, DateTime.fromISO(parts[0].start), DateTime.fromISO(parts[parts.length - 1].end));
   return t(`${keyBase}.span`, span);
 }
 

@@ -1,3 +1,5 @@
+import { DateTime } from 'luxon';
+
 import { ForecastDayRecord, ForecastStepRecord } from './types';
 import { getDayParts } from './day-parts';
 
@@ -7,7 +9,7 @@ const saved = config.SPARSE_FORECAST;
 afterAll(() => { config.SPARSE_FORECAST = saved; });
 
 const step = (hour: number, temperature: number, extra: Partial<ForecastStepRecord> = {}): ForecastStepRecord => {
-  const time = new Date(2026, 10, 27, hour).toISOString(); // local hour on the test machine
+  const time = DateTime.fromObject({ year: 2026, month: 11, day: 27, hour }).toISO()!; // in the app timezone
   return { time, temperature, precipitation: 0, weatherSymbol: 'cloudy', ...extra };
 };
 

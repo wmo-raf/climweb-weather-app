@@ -24,7 +24,7 @@ export type DetailStep = {
 
 type Translate = (key: string, options?: Record<string, unknown>) => string;
 
-const parse = (iso: string) => DateTime.fromISO(iso, { setZone: true });
+const parse = (iso: string) => DateTime.fromISO(iso);
 const hoursBetween = (start: string, end: string) => parse(end).diff(parse(start), 'hours').hours;
 
 // Every step of the forecast in time order, across days, so a day's last
@@ -36,11 +36,11 @@ export function forecastSeries(forecast: ForecastRecord): ForecastStepRecord[] {
     .sort((a, b) => DateTime.fromISO(a.time).toMillis() - DateTime.fromISO(b.time).toMillis());
 }
 
-// The steps that start on `date` in the place's time zone `tz`.
-export function stepsForDay(series: ForecastStepRecord[], date: DateTime | string, tz: string): DetailStep[] {
-  const target = (typeof date === 'string' ? DateTime.fromISO(date, { zone: tz }) : date.setZone(tz)).toISODate();
+// The steps that start on `date` (in the app timezone).
+export function stepsForDay(series: ForecastStepRecord[], date: DateTime | string): DetailStep[] {
+  const target = (typeof date === 'string' ? DateTime.fromISO(date) : date).toISODate();
   const sorted = series
-    .map(step => ({ step, start: DateTime.fromISO(step.time).setZone(tz) }))
+    .map(step => ({ step, start: DateTime.fromISO(step.time) }))
     .sort((a, b) => a.start.toMillis() - b.start.toMillis());
 
   const result: DetailStep[] = [];

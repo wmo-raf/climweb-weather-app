@@ -13,7 +13,7 @@ import SoilTemperatureCard from './SoilTemperatureCard';
 import StatusCard from '@/components/StatusCard';
 import SunTimesCard from '@/components/SunTimesCard';
 
-import { APP_TIMEZONE, NAME_OF_THE_NHMS } from '@/config';
+import { NAME_OF_THE_NHMS } from '@/config';
 import { AGROMET_BULLETINS_URL, SEASONAL_FORECAST_URL } from './settings';
 import { useBreakpoint } from '@/lib/hooks/breakpoint.hook';
 import { useSoilQuery } from './soil.hook';
@@ -74,7 +74,7 @@ export default function FarmingScreen() {
         </View>
         {hasSoil && !!dataUpdatedAt && (
           <Text style={styles.updated}>
-            {t('common.updated', { time: DateTime.fromMillis(dataUpdatedAt).setZone(APP_TIMEZONE).toFormat('yyyy-MM-dd HH:mm') })}
+            {t('common.updated', { time: DateTime.fromMillis(dataUpdatedAt).toFormat('yyyy-MM-dd HH:mm') })}
           </Text>
         )}
       </ScrollView>

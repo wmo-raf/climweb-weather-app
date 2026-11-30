@@ -1,6 +1,6 @@
 import { DateTime } from "luxon";
 
-import { APP_TIMEZONE, SPARSE_FORECAST } from "@/config";
+import { SPARSE_FORECAST } from "@/config";
 import { YrForecast, YrForecastPeriod, YrForecastTimestep, ForecastRecord, ForecastDayRecord, ForecastStepRecord } from "../types";
 import { ForecastProviderInterface } from "../interfaces";
 import { toCelsius, toMetresPerSecond, toMillimetres } from "@/lib/units";
@@ -30,7 +30,7 @@ export function parseYrForecast(raw: YrForecast, layout: ForecastLayout = "steps
   const dayMap = new Map<string, YrForecastTimestep[]>();
 
   for (const step of raw.properties.timeseries) {
-    const dayKey = DateTime.fromISO(step.time).setZone(APP_TIMEZONE).startOf("day").toISO()!;
+    const dayKey = DateTime.fromISO(step.time).startOf("day").toISO()!;
     if (!dayMap.has(dayKey)) dayMap.set(dayKey, []);
     dayMap.get(dayKey)!.push(step);
   }
@@ -85,7 +85,7 @@ type Block = { start: DateTime; hours: number; symbol?: string; period: YrForeca
 
 // The step's blocks, shortest first, with their start in the app timezone.
 function blocksOf(step: YrForecastTimestep): Block[] {
-  const start = DateTime.fromISO(step.time).setZone(APP_TIMEZONE);
+  const start = DateTime.fromISO(step.time);
   return PERIOD_BLOCKS
     .filter(([key]) => step.data[key] !== undefined)
     .map(([key, hours]) => ({ start, hours, symbol: step.data[key]!.summary?.symbol_code, period: step.data[key]! }));
@@ -103,7 +103,7 @@ function parseStepRecord(step: YrForecastTimestep, units: SourceUnits): Forecast
   const precipitation = shortest?.period.details?.precipitation_amount;
 
   return {
-    time: DateTime.fromISO(step.time).setZone(APP_TIMEZONE).toISO()!,
+    time: DateTime.fromISO(step.time).toISO()!,
     temperature: temperature !== undefined ? toCelsius(temperature, units.air_temperature) : undefined,
     windSpeed: windSpeed !== undefined ? toMetresPerSecond(windSpeed, units.wind_speed) : undefined,
     windDirection,
@@ -202,7 +202,7 @@ export function nearestPeriod(blockStart: DateTime, periods: SixHourPeriod[]): S
 export function toSixHourBlocks(rawSteps: YrForecastTimestep[], units: SourceUnits, periods: SixHourPeriod[] = sixHourPeriods(rawSteps)): ForecastStepRecord[] {
   const groups = new Map<string, { start: DateTime; raw: YrForecastTimestep[] }>();
   for (const step of rawSteps) {
-    const local = DateTime.fromISO(step.time).setZone(APP_TIMEZONE);
+    const local = DateTime.fromISO(step.time);
     const start = local.startOf("day").set({ hour: Math.floor(local.hour / BLOCK_HOURS) * BLOCK_HOURS });
     const key = start.toISO()!;
     if (!groups.has(key)) groups.set(key, { start, raw: [] });
@@ -252,7 +252,7 @@ const hoursOf = (from: DateTime, to: DateTime) => Math.max(0, to.diff(from, "hou
 function selectDailyWeatherSymbol(steps: YrForecastTimestep[]): string | undefined {
   if (steps.length === 0) return undefined;
 
-  const first = DateTime.fromISO(steps[0].time).setZone(APP_TIMEZONE);
+  const first = DateTime.fromISO(steps[0].time);
   const daytimeEnd = first.startOf("day").set({ hour: DAYTIME_END_HOUR });
   const windowStart = DateTime.max(first.startOf("day").set({ hour: DAYTIME_START_HOUR }), first);
 

@@ -200,7 +200,7 @@ const MainScreen = () => {
     // Tonight's 00–06 block, the first of tomorrow, is added for the Night
     // part, so it shows all day.
     const tomorrowRecord = forecast.days.find(d => DateTime.fromISO(d.day).hasSame(today.plus({ days: 1 }), "day"));
-    const tonight = tomorrowRecord?.steps.find(s => DateTime.fromISO(s.time, { setZone: true }).hour === 0);
+    const tonight = tomorrowRecord?.steps.find(s => DateTime.fromISO(s.time).hour === 0);
     const todaySummary = todayRecord && SPARSE_FORECAST
       ? {
           ...todayRecord,

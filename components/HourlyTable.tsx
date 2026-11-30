@@ -24,7 +24,7 @@ function HourlyTable(props: HourlyTableProps): JSX.Element {
   const colors = useTheme();
   const styles = useMemo(() => makeStyles(colors), [colors]);
 
-  const isSameDay = props.day.hasSame(DateTime.local(), "day");
+  const isSameDay = props.day.hasSame(DateTime.now(), "day");
   const dayName = isSameDay ? t("time.today") : t(WEEKDAY_LABEL_KEYS[props.day.weekday] ?? '');
   const rainWord = t("weather.rain").toLowerCase();
   const windWord = t("weather.wind").toLowerCase();

@@ -340,6 +340,8 @@ Forecast days are grouped and daily summaries are calculated in the configured t
 EXPO_PUBLIC_APP_TIMEZONE=Africa/Dar_es_Salaam
 ```
 
+The whole app works in this timezone, whatever the phone is set to: "today", day names, parts of the day, the Today and Five Days screens, At sea, sun times, alert times and "updated" stamps. It's set once at startup as Luxon's default zone ([lib/time/app-timezone.ts](../lib/time/app-timezone.ts)), and code never names a zone itself. An invalid value logs a warning in development builds and the app falls back to the phone's timezone. Tests run in `Africa/Dar_es_Salaam` whatever the machine's zone ([jest.setup.ts](../jest.setup.ts)).
+
 #### Units
 
 The app reads the units the API declares in `properties.meta.units` (for example `celsius`, `m/s`, `mm`) and converts every value to its internal units — °C, m/s and mm — when the forecast is fetched. A backend that sends Fahrenheit, km/h, knots or inches therefore works without code changes. A unit the app doesn't recognise is used as-is, with a console warning.

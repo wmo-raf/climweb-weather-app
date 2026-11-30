@@ -300,13 +300,13 @@ const L = 5, M = 12, S = 22; // knots: light, moderate, strong on the ocean
 
 function bannerFor(winds: [number, number, number, number], rainMm: number, now = local('06:00'), t = en) {
   const data = series(winds, rainMm);
-  const parts = partsOfDay(data, DATE, TZ, now).map(part => part && summarisePart(part, 'ocean'));
+  const parts = partsOfDay(data, DATE, now).map(part => part && summarisePart(part, 'ocean'));
   return summaryBanner(t, parts, rainBand24h(data, now));
 }
 
 describe('partsOfDay', () => {
   test('morning, afternoon, evening, then the night after', () => {
-    const parts = partsOfDay(series([L, L, L, L]), DATE, TZ);
+    const parts = partsOfDay(series([L, L, L, L]), DATE);
     expect(parts.map(p => p?.name)).toEqual(['morning', 'afternoon', 'evening', 'night']);
     expect(parts.map(p => p?.steps.map(s => DateTime.fromISO(s.start, { setZone: true }).toFormat('dd HH')))).toEqual([
       ['26 06', '26 09'], ['26 12', '26 15'], ['26 18', '26 21'], ['27 00', '27 03'],
@@ -315,11 +315,11 @@ describe('partsOfDay', () => {
 
   test('a part with no steps is null', () => {
     const data = series([L, L, L, L]).filter(step => DateTime.fromISO(step.time).setZone(TZ).hour >= 12 || DateTime.fromISO(step.time).setZone(TZ).hour < 6);
-    expect(partsOfDay(data, DATE, TZ)[0]).toBeNull();
+    expect(partsOfDay(data, DATE)[0]).toBeNull();
   });
 
   test('a part that is over is null once its steps have ended', () => {
-    const parts = partsOfDay(series([L, L, L, L]), DATE, TZ, local('13:00'));
+    const parts = partsOfDay(series([L, L, L, L]), DATE, local('13:00'));
     expect(parts[0]).toBeNull();
     expect(parts[1]?.steps).toHaveLength(2); // 12:00 is still running
   });
@@ -332,7 +332,7 @@ describe('partsOfDay', () => {
       { time: '2026-11-26T09:00:00Z', precipitation: 0, weatherSymbol: 'cloudy', windSpeed: kt(L) },
       { time: '2026-11-26T21:00:00Z', precipitation: 0, weatherSymbol: 'cloudy', windSpeed: kt(M) },
     ];
-    const parts = partsOfDay(data, DATE, TZ);
+    const parts = partsOfDay(data, DATE);
     expect(parts.map(p => p?.name ?? null)).toEqual([null, 'afternoon', null, 'night']);
     expect(windBand(parts[3]!.steps, 'ocean')).toBe('moderate');
   });
@@ -378,7 +378,7 @@ describe('summaryBanner', () => {
 
   test('the parts it is given may be unsorted', () => {
     const data = series([L, M, M, L]);
-    const parts = partsOfDay(data, DATE, TZ).map(part => part && summarisePart(part, 'ocean')) as PartSummary[];
+    const parts = partsOfDay(data, DATE).map(part => part && summarisePart(part, 'ocean')) as PartSummary[];
     expect(summaryBanner(en, [...parts].reverse(), 'none')?.title).toBe('Take care this afternoon and evening');
   });
 });

@@ -2,6 +2,7 @@ import { DateTime } from "luxon";
 import { parseYrForecast } from "./providers";
 import { YrForecast } from "./types";
 import { APP_TIMEZONE } from "@/config";
+import { applyAppTimezone } from "@/lib/time/app-timezone";
 
 // The fixture is a Lilongwe forecast and the expectations below (day
 // boundaries, "+02:00" offsets, steps per day) are in Malawi time. Pin the
@@ -11,6 +12,9 @@ jest.mock("@/config", () => ({
   ...jest.requireActual("@/config"),
   APP_TIMEZONE: "Africa/Blantyre",
 }));
+
+// The app sets its zone at startup; do the same for this deployment.
+beforeAll(() => { applyAppTimezone(); });
 
 describe("parseYrForecast", () => {
   const sampleForecast: YrForecast = require("./weatherData.test.json");

@@ -66,17 +66,15 @@ export function getDayParts(daySummary: ForecastDayRecord): Partial<Record<DayPa
   // Read at call time, so tests can switch it.
   const ranges = SPARSE_FORECAST ? BLOCK_RANGE : RANGE;
 
-  // Dates in the forecast's own time zone, for sparse mode's Night.
-  const dateOf = (iso: string) => DateTime.fromISO(iso, { setZone: true }).toISODate();
+  // Dates for sparse mode's Night.
+  const dateOf = (iso: string) => DateTime.fromISO(iso).toISODate();
   const date = dateOf(daySummary.day);
-  const nextDate = DateTime.fromISO(daySummary.day, { setZone: true }).plus({ days: 1 }).toISODate();
+  const nextDate = DateTime.fromISO(daySummary.day).plus({ days: 1 }).toISODate();
 
   for (const part of DAY_PARTS) {
     const [start, end] = ranges[part];
     const stepsInRange = daySummary.steps.filter(s => {
-      // Sparse blocks are read in the forecast's own time zone, like their
-      // dates; hourly steps as before, in the phone's.
-      const hour = SPARSE_FORECAST ? DateTime.fromISO(s.time, { setZone: true }).hour : DateTime.fromISO(s.time).hour;
+      const hour = DateTime.fromISO(s.time).hour;
       if (!(hour >= start && hour < end)) return false;
       if (!SPARSE_FORECAST) return true;
       // Sparse: Night is tonight (the next date's 00–06 block, which the

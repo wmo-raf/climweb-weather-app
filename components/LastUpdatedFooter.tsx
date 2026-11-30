@@ -6,7 +6,6 @@ import { useTranslation } from 'react-i18next';
 
 import { useLocationStore } from '@/lib/store/location.store';
 import { useForecastQuery } from '@/lib/hooks/current-forecast.hook';
-import { APP_TIMEZONE } from '@/config';
 import { ThemeColors, Fonts, Spacing } from '@/lib/theme';
 import { useTheme } from '@/lib/hooks/use-theme';
 
@@ -28,7 +27,7 @@ function LastUpdatedFooter(): JSX.Element | null {
     return null;
   }
 
-  const time = DateTime.fromMillis(dataUpdatedAt).setZone(APP_TIMEZONE).toFormat('yyyy-MM-dd h:mm a');
+  const time = DateTime.fromMillis(dataUpdatedAt).toFormat('yyyy-MM-dd h:mm a');
 
   return (
     <Text style={styles.footer}>{t('forecast.lastUpdated', { time })}</Text>

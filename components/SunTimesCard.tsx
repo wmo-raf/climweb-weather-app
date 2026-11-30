@@ -5,7 +5,6 @@ import { useQuery } from '@tanstack/react-query';
 import { DateTime } from 'luxon';
 import { useTranslation } from 'react-i18next';
 
-import { APP_TIMEZONE } from '@/config';
 import { daylightMinutes, getCachedSunTimes, getSunTimes, utcOffset } from '@/lib/sun/sunrise';
 import { ThemeColors, Fonts, Radius, shadow, Spacing } from '@/lib/theme';
 import { useTheme } from '@/lib/hooks/use-theme';
@@ -21,7 +20,7 @@ type SunTimesCardProps = {
 const NO_TIME = '—';
 
 const formatTime = (iso: string | null) =>
-  iso ? DateTime.fromISO(iso, { setZone: true }).toFormat('HH:mm') : NO_TIME;
+  iso ? DateTime.fromISO(iso).toFormat('HH:mm') : NO_TIME;
 
 // "Sun up" / "Sun down" for today at a place, with the length of daylight.
 // Shared by the At sea and For farming pages. Times come from MET's Sunrise
@@ -32,10 +31,10 @@ function SunTimesCard({ lat, lon, daylightKey = 'sun.daylight' }: SunTimesCardPr
   const colors = useTheme();
   const styles = useMemo(() => makeStyles(colors), [colors]);
 
-  const date = DateTime.now().setZone(APP_TIMEZONE).toISODate()!;
+  const date = DateTime.now().toISODate()!;
   const { data: times } = useQuery({
     queryKey: ['sun', lat, lon, date],
-    queryFn: () => getSunTimes(lat, lon, date, utcOffset(APP_TIMEZONE, date)),
+    queryFn: () => getSunTimes(lat, lon, date, utcOffset(date)),
     // lib/sun already honours the response's Expires header; this only
     // stops remounts from re-asking it in quick succession.
     staleTime: 5 * 60 * 1000,
