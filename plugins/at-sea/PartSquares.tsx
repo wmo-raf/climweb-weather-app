@@ -5,11 +5,12 @@ import { DateTime } from 'luxon';
 import { useTranslation } from 'react-i18next';
 
 import { WRAP_AT_SPACES } from '@/components/PartCard';
+import WindArrow from '@/components/WindArrow';
 import weatherIcons from '@/lib/forecast/weathericons.constant';
+import { compassLabelKey, compassPoint } from '@/lib/forecast/plain-language';
 import { DETAIL_PART_LABEL_KEYS, partRangeLabel } from '@/lib/forecast/day-detail';
 import { ThemeColors, Fonts } from '@/lib/theme';
 import { useTheme } from '@/lib/hooks/use-theme';
-import { advisoryColors } from './AdvisoryBanner';
 import { PartSummary } from './marine';
 
 const GAP = 10;
@@ -51,13 +52,17 @@ function PartSquare({ part, width }: { part: PartSummary; width: number }): JSX.
   const name = t(DETAIL_PART_LABEL_KEYS[part.name]);
   const sky = part.sky ? t(part.sky.labelKey) : undefined;
   const wind = part.wind ? t(`atSea.wind.${part.wind}`) : undefined;
+  // "Light wind from the east" for screen readers; on screen the arrow says it.
+  const windSpoken = wind && part.windFrom !== undefined
+    ? t('wind.fromDirection', { wind, direction: t(compassLabelKey(compassPoint(part.windFrom))) })
+    : wind;
   const icon = part.sky ? weatherIcons[part.sky.symbol] : undefined;
 
   const spoken = t('atSea.square.spoken', {
     part: name,
     range: t('dayDetail.rangeSpoken', { start: start.hour, end: end.hour === 0 ? 24 : end.hour }),
     sky: sky ?? t('common.states.notAvailable'),
-    wind: wind ?? t('common.states.notAvailable'),
+    wind: windSpoken ?? t('common.states.notAvailable'),
     advisory: t(`atSea.advisory.${part.advisory}`),
   });
 
@@ -75,7 +80,11 @@ function PartSquare({ part, width }: { part: PartSummary; width: number }): JSX.
       <View style={squareStyles.windRow}>
         <Icon source="weather-windy" size={18} color={colors.textStrong} />
         <Text style={squareStyles.wind} {...WRAP_AT_SPACES}>{wind ?? t('common.states.notAvailable')}</Text>
-        <View style={[squareStyles.dot, { backgroundColor: advisoryColors(colors, part.advisory).accent }]} testID={`at-sea-dot-${part.advisory}`} />
+        {/* Which way the wind blows, in place of an advisory dot: the level is
+            in the banner above and in each square's spoken label. */}
+        {part.windFrom !== undefined && (
+          <WindArrow fromDegrees={part.windFrom} size={20} color={colors.primary} />
+        )}
       </View>
     </View>
   );
@@ -144,12 +153,6 @@ const makeStyles = (colors: ThemeColors) => StyleSheet.create({
     fontSize: 14,
     fontFamily: Fonts.sans.bold,
     color: colors.textStrong,
-  },
-  dot: {
-    width: 10,
-    height: 10,
-    borderRadius: 5,
-    flexShrink: 0,
   },
 });
 

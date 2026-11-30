@@ -230,8 +230,22 @@ export type PartSummary = {
   end: string;
   sky?: Sky;
   wind?: WindBand;
+  windFrom?: number;    // degrees the wind blows from: see windFromForPart
   advisory: Advisory;
 };
+
+// Where the part's wind comes from: the direction of its strongest wind,
+// the reading windBand judges. In sparse mode a part is one six-hour block,
+// so this is the block's direction. Undefined when no step has one.
+export function windFromForPart(steps: DetailStep[]): number | undefined {
+  let best: DetailStep | undefined;
+  for (const step of steps) {
+    if (step.windFrom === undefined || !Number.isFinite(step.windFrom)) continue;
+    const speed = step.windSpeedMax ?? step.windSpeed ?? -Infinity;
+    if (!best || speed > (best.windSpeedMax ?? best.windSpeed ?? -Infinity)) best = step;
+  }
+  return best?.windFrom;
+}
 
 export function summarisePart(part: MarinePart, waterType: WaterType, thresholds: MarineThresholds = MARINE_THRESHOLDS): PartSummary {
   const wind = windBand(part.steps, waterType, thresholds);
@@ -241,6 +255,7 @@ export function summarisePart(part: MarinePart, waterType: WaterType, thresholds
     end: part.end,
     sky: skyForPart(part.steps, part.name),
     wind,
+    windFrom: windFromForPart(part.steps),
     advisory: windAdvisory(wind),
   };
 }

@@ -7,7 +7,7 @@ import { MarineArea } from './settings';
 import { toMetresPerSecond } from '@/lib/units';
 import {
   PartSummary, nightSymbol, partsOfDay, rain24h, rainBand24h, rainBandFor, skyForPart, summarisePart,
-  areaName, matchAreas, nearestArea, selectedArea, suggestAreas, summaryBanner, windBand,
+  areaName, matchAreas, nearestArea, selectedArea, suggestAreas, summaryBanner, windBand, windFromForPart,
 } from './marine';
 import { MARINE_AREAS, parseMarineAreas } from './settings';
 import configFile from './config.json';
@@ -163,6 +163,21 @@ describe('selectedArea', () => {
 });
 
 // --- wind ----------------------------------------------------------------------
+
+describe('windFromForPart', () => {
+  test('the direction of the strongest wind in the part', () => {
+    const steps = [{ ...detail(5), windFrom: 90 }, { ...detail(18), windFrom: 180 }, { ...detail(9), windFrom: 270 }];
+    expect(windFromForPart(steps)).toBe(180);
+  });
+
+  test('a six-hour block: its direction', () => {
+    expect(windFromForPart([{ ...detail(8), windSpeedMax: kt(21), windFrom: 135 }])).toBe(135);
+  });
+
+  test('undefined with no direction', () => {
+    expect(windFromForPart([detail(5)])).toBeUndefined();
+  });
+});
 
 describe('windBand', () => {
   test.each([
