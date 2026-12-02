@@ -74,17 +74,17 @@ const step = (hour: number, period: number, extra: Partial<ForecastStepRecord> =
 
 // Every `every` hours across the day, plus the next day's first step.
 const day = (every: number, from = 0) =>
-  stepsForDay(Array.from({ length: Math.ceil((24 - from) / every) + 1 }, (_, i) => step(from + i * every, every)), DAY, TZ);
+  stepsForDay(Array.from({ length: Math.ceil((24 - from) / every) + 1 }, (_, i) => step(from + i * every, every)), DAY);
 
 // 12a–12d
 const threeHourly = () => day(3);
 const sixHourly = () => {
   const series = Array.from({ length: 5 }, (_, i) => step(i * 6, 6));
   series[2] = { ...series[2], temperature: 24, precipitation: 1, weatherSymbol: 'lightrainshowers_day' };
-  return stepsForDay(series, DAY, TZ);
+  return stepsForDay(series, DAY);
 };
 const twelveHourly = () => day(12, 9);
-const singleStep = () => stepsForDay([step(12, 6, { temperature: 24 })], DAY, TZ);
+const singleStep = () => stepsForDay([step(12, 6, { temperature: 24 })], DAY);
 
 const byTestID = (root: ReactTestInstance, id: string | RegExp) =>
   root.findAll(n => typeof n.type === 'string' && (typeof id === 'string' ? n.props.testID === id : id.test(n.props.testID ?? '')));

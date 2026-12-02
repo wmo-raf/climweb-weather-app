@@ -11,7 +11,6 @@ import DayDetail from '@/components/DayDetail';
 import LastUpdatedFooter from '@/components/LastUpdatedFooter';
 import StatusCard from '@/components/StatusCard';
 
-import { APP_TIMEZONE } from '@/config';
 import { forecastSeries, stepsForDay } from '@/lib/forecast/day-detail';
 import { WEEKDAY_LABEL_KEYS } from '@/lib/forecast/day-parts';
 import { useLocationStore } from '@/lib/store/location.store';
@@ -41,7 +40,7 @@ function DayScreen(): JSX.Element {
   const lon = useLocationStore(s => s.lon);
   const { data: forecast, error, isLoading, refetch } = useForecastQuery(lat, lon);
 
-  const day = useMemo(() => DateTime.fromISO(dayString ?? '', { zone: APP_TIMEZONE }), [dayString]);
+  const day = useMemo(() => DateTime.fromISO(dayString ?? ''), [dayString]);
   const title = day.isValid
     ? t('dayDetail.title', {
         weekday: t(WEEKDAY_LABEL_KEYS[day.weekday] ?? ''),
@@ -59,12 +58,12 @@ function DayScreen(): JSX.Element {
   }, [navigation, router]);
 
   const steps = useMemo(
-    () => (forecast && day.isValid ? stepsForDay(forecastSeries(forecast), day, APP_TIMEZONE) : []),
+    () => (forecast && day.isValid ? stepsForDay(forecastSeries(forecast), day) : []),
     [forecast, day],
   );
 
   const dayRecord = useMemo(
-    () => forecast?.days.find(d => DateTime.fromISO(d.day).setZone(APP_TIMEZONE).hasSame(day, 'day')),
+    () => forecast?.days.find(d => DateTime.fromISO(d.day).hasSame(day, 'day')),
     [forecast, day],
   );
 

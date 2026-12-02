@@ -9,6 +9,11 @@ import { APP_TIMEZONE } from '@/config';
 // midnight as the previous evening and picks the next day's forecast as
 // "today". Making the app zone Luxon's default keeps every DateTime.now() /
 // fromISO() in step with the forecast data.
+//
+// This is the only place the app picks a zone: code reads dates with
+// DateTime.now() / fromISO() / fromMillis() and never names one (no
+// setZone(...), { zone } or { setZone: true }). Applied first thing by
+// app/_layout.tsx (via apply-app-timezone.ts) and in tests by jest.setup.ts.
 export function applyAppTimezone(zone: string | undefined = APP_TIMEZONE): boolean {
   if (!zone || !IANAZone.isValidZone(zone)) {
     if (__DEV__) {

@@ -15,7 +15,7 @@ import AdvisoryBanner from './AdvisoryBanner';
 import AreaPicker from './AreaPicker';
 import PartSquares from './PartSquares';
 
-import { APP_TIMEZONE, NAME_OF_THE_NHMS } from '@/config';
+import { NAME_OF_THE_NHMS } from '@/config';
 import { MARINE_AREAS, MARINE_FORECAST_URL, TSUNAMI_CENTRE_URL } from './settings';
 import { PartSummary, areaName, partsOfDay, rainBand24h, selectedArea, summarisePart, summaryBanner } from './marine';
 import { placeKey, useAreaChoiceStore } from './area.store';
@@ -65,9 +65,9 @@ export default function AtSeaScreen() {
       <StatusCard icon="map-marker-off-outline" title={t('common.states.notAvailable')} />
     );
   } else if (forecast) {
-    const now = DateTime.now().setZone(APP_TIMEZONE);
+    const now = DateTime.now();
     const series = forecastSeries(forecast);
-    const parts = partsOfDay(series, now, APP_TIMEZONE, now)
+    const parts = partsOfDay(series, now, now)
       .map(part => part && summarisePart(part, area.type));
     const banner = summaryBanner(t, parts, rainBand24h(series, now));
     const shown = parts.filter((part): part is PartSummary => part !== null);
@@ -116,7 +116,7 @@ export default function AtSeaScreen() {
         </View>
         {!!forecast && !!dataUpdatedAt && (
           <Text style={styles.updated}>
-            {t('common.updated', { time: DateTime.fromMillis(dataUpdatedAt).setZone(APP_TIMEZONE).toFormat('yyyy-MM-dd HH:mm') })}
+            {t('common.updated', { time: DateTime.fromMillis(dataUpdatedAt).toFormat('yyyy-MM-dd HH:mm') })}
           </Text>
         )}
       </ScrollView>

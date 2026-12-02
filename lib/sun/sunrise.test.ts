@@ -65,7 +65,7 @@ describe('daylightMinutes', () => {
 });
 
 test('utcOffset gives the zone offset for the date', () => {
-  expect(utcOffset('Africa/Dar_es_Salaam', '2026-11-02')).toBe('+03:00');
+  expect(utcOffset('2026-11-02')).toBe('+03:00');
 });
 
 describe('getSunTimes caching', () => {

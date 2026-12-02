@@ -1,3 +1,5 @@
+// First, so every module below reads dates in the app timezone.
+import '@/lib/time/apply-app-timezone';
 import { Buffer } from 'buffer';
 import * as SplashScreen from 'expo-splash-screen';
 import { Stack } from "expo-router";
@@ -22,12 +24,8 @@ import { ThemeProvider, DarkTheme, DefaultTheme } from 'expo-router/react-naviga
 import { useColorScheme } from '@/lib/hooks/use-color-scheme';
 import { useTheme } from '@/lib/hooks/use-theme';
 import { useRecordAppOpens } from '@/lib/hooks/use-review';
-import { applyAppTimezone } from '@/lib/time/app-timezone';
 
 global.Buffer = global.Buffer || Buffer;
-
-// Before anything renders, so every date is read in the deployment's zone.
-applyAppTimezone();
 
 // Set the animation options. This is optional.
 SplashScreen.setOptions({

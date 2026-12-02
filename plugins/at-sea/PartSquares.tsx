@@ -46,8 +46,8 @@ function PartSquare({ part, width }: { part: PartSummary; width: number }): JSX.
   const colors = useTheme();
   const squareStyles = useMemo(() => makeStyles(colors), [colors]);
 
-  const start = DateTime.fromISO(part.start, { setZone: true });
-  const end = DateTime.fromISO(part.end, { setZone: true });
+  const start = DateTime.fromISO(part.start);
+  const end = DateTime.fromISO(part.end);
   const range = partRangeLabel({ startHour: start.hour, endHour: end.hour === 0 ? 24 : end.hour });
   const name = t(DETAIL_PART_LABEL_KEYS[part.name]);
   const sky = part.sky ? t(part.sky.labelKey) : undefined;

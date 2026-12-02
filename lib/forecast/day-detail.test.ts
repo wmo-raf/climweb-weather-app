@@ -50,35 +50,35 @@ const DAY = '2026-11-24';
 describe('stepsForDay', () => {
   test('keeps the steps that start on the local date', () => {
     const series = [step({ at: '2026-11-23T23:00' }), ...run(6, 0, 4), step({ at: '2026-11-25T00:00', period: 6 })];
-    const steps = stepsForDay(series, DAY, TZ);
+    const steps = stepsForDay(series, DAY);
     expect(steps.map(s => s.start.slice(11, 16))).toEqual(['00:00', '06:00', '12:00', '18:00']);
   });
 
   test('ends each step where the next starts, the last one after its period', () => {
     const series = run(6, 0, 4);
-    const steps = stepsForDay(series, DAY, TZ);
+    const steps = stepsForDay(series, DAY);
     expect(steps.map(s => timeRangeLabel(s.start, s.end))).toEqual(['00:00–06:00', '06:00–12:00', '12:00–18:00', '18:00–00:00']);
   });
 
   test('ends the day\'s last step at the next day\'s first one', () => {
     const series = [...run(6, 0, 4), step({ at: '2026-11-25T03:00', period: 6 })];
-    expect(timeRangeLabel(stepsForDay(series, DAY, TZ)[3].start, stepsForDay(series, DAY, TZ)[3].end)).toBe('18:00–03:00');
+    expect(timeRangeLabel(stepsForDay(series, DAY)[3].start, stepsForDay(series, DAY)[3].end)).toBe('18:00–03:00');
   });
 
   test('puts a step at 21:00 UTC on the next local day', () => {
     const late = { ...step({ at: '2026-11-24T00:00' }), time: '2026-11-23T21:00:00.000Z' };
-    expect(stepsForDay([late], '2026-11-23', TZ)).toEqual([]);
-    expect(stepsForDay([late], DAY, TZ).map(s => s.start)).toEqual(['2026-11-24T00:00:00.000+03:00']);
+    expect(stepsForDay([late], '2026-11-23')).toEqual([]);
+    expect(stepsForDay([late], DAY).map(s => s.start)).toEqual(['2026-11-24T00:00:00.000+03:00']);
   });
 
   test('accepts a DateTime and reads the steps\' fields', () => {
-    const [s] = stepsForDay([step({ at: '2026-11-24T12:00', precipitation: '-', temperature: 24.4 })], DateTime.fromISO(DAY, { zone: TZ }), TZ);
+    const [s] = stepsForDay([step({ at: '2026-11-24T12:00', precipitation: '-', temperature: 24.4 })], DateTime.fromISO(DAY));
     expect(s).toMatchObject({ symbol: 'partlycloudy_day', temp: 24.4, rain: undefined, windSpeed: 4, windFrom: 135, period: 1 });
   });
 
   test('falls back to the gap before the last step when it has no period', () => {
     const series = [step({ at: '2026-11-24T06:00', period: undefined }), step({ at: '2026-11-24T12:00', period: undefined })];
-    const steps = stepsForDay(series, DAY, TZ);
+    const steps = stepsForDay(series, DAY);
     expect(timeRangeLabel(steps[1].start, steps[1].end)).toBe('12:00–18:00');
   });
 
@@ -92,14 +92,14 @@ describe('stepsForDay', () => {
 });
 
 // The four day shapes the screen covers (designs 12a–12d).
-const threeHourly = () => stepsForDay(run(3, 0, 9), DAY, TZ);   // 00..21, + 00 next day
-const sixHourly = () => stepsForDay(run(6, 0, 5), DAY, TZ);     // 00, 06, 12, 18, + 00
-const twelveHourly = () => stepsForDay(run(12, 9, 3), DAY, TZ); // 09, 21, + 09 next day
-const singleStep = () => stepsForDay([step({ at: '2026-11-24T12:00', period: 6, temperature: 24 })], DAY, TZ);
+const threeHourly = () => stepsForDay(run(3, 0, 9), DAY);   // 00..21, + 00 next day
+const sixHourly = () => stepsForDay(run(6, 0, 5), DAY);     // 00, 06, 12, 18, + 00
+const twelveHourly = () => stepsForDay(run(12, 9, 3), DAY); // 09, 21, + 09 next day
+const singleStep = () => stepsForDay([step({ at: '2026-11-24T12:00', period: 6, temperature: 24 })], DAY);
 
 describe('dayResolution', () => {
   test.each([
-    ['hourly', stepsForDay(run(1, 0, 25), DAY, TZ), 1],
+    ['hourly', stepsForDay(run(1, 0, 25), DAY), 1],
     ['3-hourly', threeHourly(), 3],
     ['6-hourly', sixHourly(), 6],
     ['12-hourly', twelveHourly(), 12],
@@ -112,13 +112,13 @@ describe('dayResolution', () => {
   test('a mixed day takes the longest step', () => {
     // Hourly until 11:00, then 6-hourly from 12:00.
     const series = [...run(1, 0, 12), ...run(6, 12, 3)];
-    const steps = stepsForDay(series, DAY, TZ);
+    const steps = stepsForDay(series, DAY);
     expect(dayResolution(steps)).toBe(6);
   });
 
   test('snaps in-between lengths up', () => {
-    expect(dayResolution(stepsForDay(run(2, 0, 13), DAY, TZ))).toBe(3);
-    expect(dayResolution(stepsForDay(run(8, 0, 4), DAY, TZ))).toBe(12);
+    expect(dayResolution(stepsForDay(run(2, 0, 13), DAY))).toBe(3);
+    expect(dayResolution(stepsForDay(run(8, 0, 4), DAY))).toBe(12);
   });
 });
 
@@ -126,7 +126,7 @@ describe('dayParts', () => {
   test('3-hourly: four parts, each from its own two steps', () => {
     const temps = [14, 13, 18, 24, 27, 25, 21, 18, 15];
     const series = run(3, 0, 9).map((s, i) => ({ ...s, temperature: temps[i] }));
-    const parts = dayParts(stepsForDay(series, DAY, TZ));
+    const parts = dayParts(stepsForDay(series, DAY));
     // One temperature each: the lowest for Night, the highest otherwise.
     expect(parts.map(p => [p.name, partRangeLabel(p), p.steps.length, p.temp])).toEqual([
       ['night', '00:00–06:00', 2, 13],
@@ -157,19 +157,19 @@ describe('dayParts', () => {
   test('today after 15:00: Day and Night, from the remaining steps only', () => {
     const series = run(1, 15, 9, { temperature: 25 });
     series[0] = { ...series[0], temperature: 30 };
-    const parts = dayParts(stepsForDay(series, DAY, TZ));
+    const parts = dayParts(stepsForDay(series, DAY));
     expect(parts.map(p => [p.name, p.steps.length, p.temp])).toEqual([['day', 3, 30], ['night', 6, 25]]);
   });
 
   test('steps only in one half give no parts', () => {
-    expect(dayParts(stepsForDay(run(3, 6, 4), DAY, TZ))).toEqual([]);
+    expect(dayParts(stepsForDay(run(3, 6, 4), DAY))).toEqual([]);
   });
 
   test('a mixed day at a boundary keeps each step in its own part', () => {
     // Hourly 00–11 (rain at 11:00), then 6-hourly from 12:00 (dry).
     const series = [...run(1, 0, 12), ...run(6, 12, 3)];
     series[11] = { ...series[11], precipitation: 2, weatherSymbol: 'rain' };
-    const parts = dayParts(stepsForDay(series, DAY, TZ));
+    const parts = dayParts(stepsForDay(series, DAY));
     expect(parts.map(p => [p.name, p.steps.length, p.rain, p.symbol])).toEqual([
       ['night', 6, 0, 'partlycloudy_day'],
       ['morning', 6, 2, 'rain'],
@@ -182,7 +182,7 @@ describe('dayParts', () => {
     // A hot, wet 05:00 step must stay in Night, not leak into Morning.
     const series = run(1, 0, 24);
     series[5] = { ...series[5], temperature: 40, precipitation: 9, weatherSymbol: 'heavyrain' };
-    const morning = dayParts(stepsForDay(series, DAY, TZ)).find(p => p.name === 'morning')!;
+    const morning = dayParts(stepsForDay(series, DAY)).find(p => p.name === 'morning')!;
     expect([morning.temp, morning.rain, morning.symbol]).toEqual([20, 0, 'partlycloudy_day']);
   });
 });
@@ -221,12 +221,12 @@ describe('symbols', () => {
 describe('totalRain', () => {
   test('adds amounts that each cover their own step', () => {
     const series = run(3, 0, 8, { precipitation: 0.5, period: 3 });
-    expect(totalRain(stepsForDay(series, DAY, TZ))).toBeCloseTo(4);
+    expect(totalRain(stepsForDay(series, DAY))).toBeCloseTo(4);
   });
 
   test('takes the largest when the periods overlap (6-hour amounts every 3 hours)', () => {
     const series = run(3, 0, 4, { period: 6 }).map((s, i) => ({ ...s, precipitation: [1, 2, 0.5, 0][i] }));
-    expect(totalRain(stepsForDay(series, DAY, TZ))).toBe(2);
+    expect(totalRain(stepsForDay(series, DAY))).toBe(2);
   });
 
   test('is undefined when no step has an amount', () => {
@@ -236,7 +236,7 @@ describe('totalRain', () => {
 
 describe('daySummary with the day\'s raw readings (sparse mode)', () => {
   test('the high, low and top wind come from the raw readings, not the block averages', () => {
-    const blocks = stepsForDay(run(6, 0, 4).map((s, i) => ({ ...s, temperature: [20, 24, 28, 22][i], windSpeed: 3, windSpeedMax: 6 })), DAY, TZ);
+    const blocks = stepsForDay(run(6, 0, 4).map((s, i) => ({ ...s, temperature: [20, 24, 28, 22][i], windSpeed: 3, windSpeedMax: 6 })), DAY);
     const summary = daySummary(blocks, { minTemperature: 17, maxTemperature: 31, windSpeed: 9, readings: 8 });
     expect(summary).toMatchObject({ kind: 'range', low: 17, high: 31, windSpeed: 9 });
   });
@@ -247,7 +247,7 @@ describe('daySummary with the day\'s raw readings (sparse mode)', () => {
   });
 
   test('without the day, the block\'s highest wind is used', () => {
-    const blocks = stepsForDay(run(6, 0, 4).map(s => ({ ...s, windSpeed: 3, windSpeedMax: 6 })), DAY, TZ);
+    const blocks = stepsForDay(run(6, 0, 4).map(s => ({ ...s, windSpeed: 3, windSpeedMax: 6 })), DAY);
     expect(daySummary(blocks)?.windSpeed).toBe(6);
   });
 });
@@ -255,7 +255,7 @@ describe('daySummary with the day\'s raw readings (sparse mode)', () => {
 describe('daySummary and summaryLine', () => {
   test('a range for two or more steps', () => {
     const series = run(6, 0, 4).map((s, i) => ({ ...s, temperature: [16, 22, 27, 20][i], precipitation: [0, 0, 1.2, 0][i], weatherSymbol: i === 2 ? 'lightrainshowers_day' : 'partlycloudy_day' }));
-    const summary = daySummary(stepsForDay(series, DAY, TZ))!;
+    const summary = daySummary(stepsForDay(series, DAY))!;
     expect(summary).toMatchObject({ kind: 'range', low: 16, high: 27, symbol: 'lightrainshowers_day' });
     expect(summary.kind === 'range' && summary.rain).toBeCloseTo(1.2);
     expect(summaryLine(en, summary)).toBe('Light rain.');

@@ -39,7 +39,7 @@ const CACHE_KEY = 'sun-times';
 export function parseSunriseResponse(raw: SunriseResponse): SunTimes {
   const time = (event: SunEvent) => {
     const value = event?.time;
-    return typeof value === 'string' && DateTime.fromISO(value, { setZone: true }).isValid ? value : null;
+    return typeof value === 'string' && DateTime.fromISO(value).isValid ? value : null;
   };
   return {
     sunrise: time(raw?.properties?.sunrise),
@@ -54,9 +54,9 @@ export function daylightMinutes(times: SunTimes): number | undefined {
   return minutes > 0 ? Math.round(minutes) : undefined;
 }
 
-// "+03:00" for a zone, at the given local date.
-export function utcOffset(zone: string, date: string): string {
-  return DateTime.fromISO(date, { zone }).toFormat('ZZ');
+// "+03:00": the app timezone's offset on the given local date.
+export function utcOffset(date: string): string {
+  return DateTime.fromISO(date).toFormat('ZZ');
 }
 
 const cacheId = (lat: number, lon: number, date: string) => `${lat.toFixed(4)},${lon.toFixed(4)}:${date}`;
