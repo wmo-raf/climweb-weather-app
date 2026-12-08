@@ -33,3 +33,16 @@ describe('SPARSE_FORECAST', () => {
     warn.mockRestore();
   });
 });
+
+test('GPS enhancement uses country-template opt-in and configurable thresholds', () => {
+  expect(loadConfig({ EXPO_PUBLIC_GPS_LOCATION_ENHANCED: undefined }).GPS_LOCATION_ENHANCED).toBe(false);
+  const config = loadConfig({
+    EXPO_PUBLIC_GPS_LOCATION_ENHANCED: 'true',
+    EXPO_PUBLIC_GPS_PLACE_NAME_DISTANCE_KM: '2',
+    EXPO_PUBLIC_GPS_NEAR_PLACE_DISTANCE_KM: '6',
+    EXPO_PUBLIC_APP_COUNTRY_BBOX: '33,3,48,15',
+  });
+  expect(config.GPS_LOCATION_ENHANCED).toBe(true);
+  expect(config.GPS_NAMING_THRESHOLDS).toEqual({ place: 2, near: 6 });
+  expect(config.GPS_COVERAGE).toEqual([33, 3, 48, 15]);
+});

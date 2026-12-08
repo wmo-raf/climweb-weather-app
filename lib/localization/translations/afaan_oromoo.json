@@ -217,7 +217,12 @@
       "edit": "Bakkeewwan jaallataman gulaali",
       "yourPlaces": "Bakkeewwan kee",
       "searchLocation": "Bakka barbaadi",
+      "useCurrentLocation": "Bakka ammaa fayyadami",
+      "currentLocation": "Bakka ammaa",
+      "nearPlace": "Naannoo {{name}}",
       "locationError": {
+        "permission": "Hayyamni bakka argachuu hin kennamne. Bakka GPS kee fayyadamuuf hayyama kenni.",
+        "coverage": "Bakki ati amma jirtu naannoo raagni qilleensaa itti kennamuun ala jira.",
         "message": "Bakka dhihoo jiru argachuuf bakka kee fayyadamuu hin dandeenye."
       }
     },

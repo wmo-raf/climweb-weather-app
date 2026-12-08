@@ -1,3 +1,4 @@
+import { namingThresholds, parseCoverage } from '../lib/geo/gps-policy';
 import { csv, nonNegativeInt } from './parse';
 
 export const PRIMARY_API_URL= process.env.EXPO_PUBLIC_PRIMARY_API_URL as string;
@@ -67,3 +68,11 @@ export const DEFAULT_PRECIPITATION_UNIT = process.env.EXPO_PUBLIC_DEFAULT_PRECIP
 export const MORE_PLUGINS = csv(process.env.EXPO_PUBLIC_MORE_PLUGINS, []);
 // Short name of the national weather service, for "Read more from …".
 export const NAME_OF_THE_NHMS = process.env.EXPO_PUBLIC_NAME_OF_THE_NHMS || 'TMA';
+
+// Enhanced GPS is opt-in per country; manual place selection is unaffected.
+export const GPS_LOCATION_ENHANCED = flag(process.env.EXPO_PUBLIC_GPS_LOCATION_ENHANCED, false);
+export const GPS_NAMING_THRESHOLDS = namingThresholds(
+  process.env.EXPO_PUBLIC_GPS_PLACE_NAME_DISTANCE_KM,
+  process.env.EXPO_PUBLIC_GPS_NEAR_PLACE_DISTANCE_KM,
+);
+export const GPS_COVERAGE = parseCoverage(process.env.EXPO_PUBLIC_APP_COUNTRY_BBOX);

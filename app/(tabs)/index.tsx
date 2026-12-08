@@ -18,7 +18,7 @@ import LastUpdatedFooter from '@/components/LastUpdatedFooter';
 import StatusCard from '@/components/StatusCard';
 import SunTimesCard from '@/components/SunTimesCard';
 
-import { SPARSE_FORECAST } from '@/config';
+import { GPS_LOCATION_ENHANCED, SPARSE_FORECAST } from '@/config';
 import { dayHref } from '@/lib/layout/open-day';
 import { SCREENS } from '@/lib/layout/constants';
 import { useLocationStore } from '@/lib/store/location.store';
@@ -122,7 +122,7 @@ const MainScreen = () => {
   // navigation.
   useEffect(() => {
     if (welcomeDecision !== 'skip') return;
-    if (locationError && !navigation.canGoBack() && !favouritesLoading) {
+    if (!GPS_LOCATION_ENHANCED && locationError && !navigation.canGoBack() && !favouritesLoading) {
       resetLocationError();
       router.replace((favourites.length > 0 ? SCREENS.Favourites : SCREENS.NoLocation).toString() as Href);
     }
@@ -185,7 +185,7 @@ const MainScreen = () => {
       <StatusCard
         icon="map-marker-off-outline"
         title={t('location.notSet.title')}
-        text={t('location.notSet.text')}
+        text={locationError ? t(locationError) : t('location.notSet.text')}
         actionLabel={t('location.notSet.action')}
         onRetry={() => router.push(SCREENS.Search.toString() as Href)}
       />
