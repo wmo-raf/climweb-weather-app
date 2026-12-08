@@ -21,9 +21,12 @@ export class YrLocationForecastProvider implements LocationForecastInterface<YrF
   private config: AxiosRequestConfig;
   private readonly policy: IPolicy;
 
-  constructor(userAgent?: string, baseURL?: string, policy: IPolicy = requestPolicy('Forecast API')) {
+  // `fallbackBaseURL` replaces the configured fallback API; an empty string
+  // means none.
+  constructor(userAgent?: string, baseURL?: string, policy: IPolicy = requestPolicy('Forecast API'), fallbackBaseURL?: string) {
     userAgent && (this.userAgent = userAgent);
     baseURL && (this.apiUrl = baseURL);
+    fallbackBaseURL !== undefined && (this.fallbackApiUrl = fallbackBaseURL);
     this.policy = policy;
     this.config = {
       headers: {

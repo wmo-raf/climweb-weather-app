@@ -3,44 +3,62 @@ import { StyleSheet, View } from 'react-native';
 import { Icon, Text } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
 
-import { soilTemperatureWords } from './soil/plain-language';
-import { ThemeColors, Fonts, Radius, shadow, Spacing } from '@/lib/theme';
+import { DepthReading, temperatureObservation } from './observations';
+import { ThemeColors, Fonts, Radius, shadow, Spacing, touchTarget } from '@/lib/theme';
 import { useTheme } from '@/lib/hooks/use-theme';
 import { useUnits } from '@/lib/hooks/use-units';
 
 type SoilTemperatureCardProps = {
-  // °C; the card is left out when there's no value.
-  temperature?: number;
+  // The depths that have a value, top first; the card is left out when none do.
+  readings: DepthReading[];
 };
 
-// "Soil temperature": "24°, warm enough" in the user's units, and what that
-// means for seeds.
-function SoilTemperatureCard({ temperature }: SoilTemperatureCardProps): JSX.Element | null {
+// Darker with depth: theme tokens soilLayer1..3 (deeper rows reuse the last).
+const LAYER_TOKENS: (keyof ThemeColors)[] = ['soilLayer1', 'soilLayer2', 'soilLayer3'];
+
+// "Soil temperature": the week's average at each depth as stacked soil
+// layers, in the user's units, and one line on how it changes with depth.
+function SoilTemperatureCard({ readings }: SoilTemperatureCardProps): JSX.Element | null {
   const { t } = useTranslation();
   const units = useUnits();
   const colors = useTheme();
   const styles = useMemo(() => makeStyles(colors), [colors]);
 
-  if (temperature === undefined) return null;
+  if (!readings.length) return null;
 
-  const words = soilTemperatureWords(temperature);
-  const label = t('farming.temperature.label');
-  const value = t('farming.temperature.value', { temp: `${units.tempValue(temperature)}°`, words: t(words.words) });
-  const spoken = t('farming.temperature.value', { temp: units.tempSpoken(temperature), words: t(words.words) });
+  const observation = temperatureObservation(readings);
 
   return (
-    <View
-      style={styles.card}
-      accessible={true}
-      accessibilityLabel={`${label}: ${spoken}. ${t(words.advice)}`}
-      testID="soil-temperature-card"
-    >
+    <View style={styles.card} testID="soil-temperature-card">
       <View style={styles.labelRow}>
         <Icon source="thermometer" size={24} color={colors.primary} />
-        <Text style={styles.label}>{label}</Text>
+        <Text style={styles.label} accessibilityRole="header">{t('farming.temperature.label')}</Text>
       </View>
-      <Text style={styles.value}>{value}</Text>
-      <Text style={styles.advice}>{t(words.advice)}</Text>
+      <Text style={styles.subtitle}>{t('farming.temperature.subtitle')}</Text>
+
+      <View style={styles.layers}>
+        {readings.map((reading, i) => {
+          const depth = t('farming.temperature.depth', { depth: reading.label });
+          return (
+            <View
+              key={reading.depthCm}
+              style={[styles.layer, { backgroundColor: colors[LAYER_TOKENS[Math.min(i, LAYER_TOKENS.length - 1)]] }]}
+              accessible={true}
+              accessibilityLabel={`${depth}, ${units.tempSpoken(reading.celsius)}`}
+              testID={`soil-depth-${reading.depthCm}`}
+            >
+              <Text style={styles.depth}>{depth}</Text>
+              <Text style={styles.value}>{`${units.tempValue(reading.celsius)}°`}</Text>
+            </View>
+          );
+        })}
+      </View>
+
+      {observation && (
+        <Text style={styles.observation}>
+          {t(`farming.temperature.observation.${observation.key}`, 'depth' in observation ? { depth: observation.depth } : undefined)}
+        </Text>
+      )}
     </View>
   );
 }
@@ -65,17 +83,42 @@ const makeStyles = (colors: ThemeColors) => StyleSheet.create({
     fontFamily: Fonts.sans.bold,
     color: colors.textStrong,
   },
-  value: {
-    fontSize: 22,
-    fontFamily: Fonts.sans.bold,
-    color: colors.textStrong,
-    marginTop: Spacing.md,
+  subtitle: {
+    fontSize: 14,
+    fontFamily: Fonts.sans.regular,
+    color: colors.text,
+    marginTop: Spacing.xs,
   },
-  advice: {
+  layers: {
+    marginTop: Spacing.md,
+    borderRadius: Radius.medium,
+    overflow: 'hidden',
+  },
+  layer: {
+    minHeight: touchTarget.nav, // 48
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: Spacing.md,
+    paddingHorizontal: Spacing.lg,
+    paddingVertical: Spacing.sm,
+  },
+  depth: {
+    flexShrink: 1,
+    fontSize: 16,
+    fontFamily: Fonts.sans.medium,
+    color: colors.soilLayerText,
+  },
+  value: {
+    fontSize: 20,
+    fontFamily: Fonts.sans.bold,
+    color: colors.soilLayerText,
+  },
+  observation: {
     fontSize: 16,
     fontFamily: Fonts.sans.regular,
     color: colors.text,
-    marginTop: Spacing.sm,
+    marginTop: Spacing.md,
   },
 });
 
