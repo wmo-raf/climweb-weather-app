@@ -55,7 +55,9 @@ export interface YrForecastPeriod {
 export interface YrForecastTimestep {
     time: string;
     data: {
-      instant: {
+      // Usually present; some feeds (TMA's WRF) start with steps that have
+      // only a period.
+      instant?: {
         details: {
           air_pressure_at_sea_level?: number;
           air_temperature?: number;
