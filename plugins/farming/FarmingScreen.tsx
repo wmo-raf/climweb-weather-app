@@ -10,22 +10,24 @@ import AppBar from '@/components/AppBar';
 import ReadMoreCard from '@/components/ReadMoreCard';
 import SoilMoistureCard from './SoilMoistureCard';
 import SoilTemperatureCard from './SoilTemperatureCard';
+import WeekAheadCard from './WeekAheadCard';
 import StatusCard from '@/components/StatusCard';
 import SunTimesCard from '@/components/SunTimesCard';
 
 import { NAME_OF_THE_NHMS } from '@/config';
 import { AGROMET_BULLETINS_URL, SEASONAL_FORECAST_URL } from './settings';
 import { useBreakpoint } from '@/lib/hooks/breakpoint.hook';
-import { useSoilQuery } from './soil.hook';
+import { useAgrometWeekQuery } from './agromet.hook';
 import { useTheme } from '@/lib/hooks/use-theme';
 import { SCREENS } from '@/lib/layout/constants';
-import { soilNow } from './soil';
+import { depthReadings } from './observations';
 import { useLocationStore } from '@/lib/store/location.store';
 import { ThemeColors, Fonts, navRailWidth, Spacing } from '@/lib/theme';
 
-// "For farming" — water in the soil, soil temperature and sun times for the
-// selected place. Opened from More conditions, inside the More tab's stack.
-// Soil cards hide when their value is missing or the soil source fails.
+// "For farming" — the week's soil moisture, soil temperature by depth, rain
+// and humidity, and today's sun times, for the selected place. Observations
+// only, no advice. Opened from More conditions, inside the More tab's stack.
+// A card or row hides when its value is missing or the source fails.
 export default function FarmingScreen() {
   const { t } = useTranslation();
   const router = useRouter();
@@ -36,11 +38,11 @@ export default function FarmingScreen() {
   const location = useLocationStore(s => s.name);
   const lat = useLocationStore(s => s.lat);
   const lon = useLocationStore(s => s.lon);
-  const { data: soil, isLoading, dataUpdatedAt } = useSoilQuery(lat, lon);
+  const { data: week, isLoading, dataUpdatedAt } = useAgrometWeekQuery(lat, lon);
 
   const hasPlace = lat !== undefined && lon !== undefined;
-  const { temperature, moisture } = soilNow(soil);
-  const hasSoil = temperature !== undefined || moisture !== undefined;
+  const readings = depthReadings(week?.soilTempWeekAvg ?? {});
+  const hasData = week !== undefined;
 
   const readMoreLinks = [
     { icon: 'calendar-month', label: t('farming.readMore.seasonalForecast'), url: SEASONAL_FORECAST_URL },
@@ -67,12 +69,13 @@ export default function FarmingScreen() {
               <ActivityIndicator animating={true} color={colors.primary} size="large" />
             </View>
           )}
-          <SoilMoistureCard moisture={moisture} />
-          <SoilTemperatureCard temperature={temperature} />
-          {hasPlace && <SunTimesCard lat={lat} lon={lon} daylightKey="farming.daylight" />}
+          <SoilMoistureCard percent={week?.soilMoistureWeekAvg} />
+          <SoilTemperatureCard readings={readings} />
+          {week && <WeekAheadCard week={week} />}
+          {hasPlace && <SunTimesCard lat={lat} lon={lon} />}
           <ReadMoreCard title={t('readMore.title', { name: NAME_OF_THE_NHMS })} links={readMoreLinks} />
         </View>
-        {hasSoil && !!dataUpdatedAt && (
+        {hasData && !!dataUpdatedAt && (
           <Text style={styles.updated}>
             {t('common.updated', { time: DateTime.fromMillis(dataUpdatedAt).toFormat('yyyy-MM-dd HH:mm') })}
           </Text>

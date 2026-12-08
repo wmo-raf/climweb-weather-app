@@ -710,33 +710,64 @@ All of these are optional. The values above are the defaults.
 
 ## For Farming Page
 
-**More › For farming** shows water in the soil, soil temperature and sun times for the selected place. It's the `farming` plugin, in [plugins/farming/](../plugins/farming/); add `farming` to `EXPO_PUBLIC_MORE_PLUGINS` to show it. **Its defaults are TMA's (Tanzania).**
+**More › For farming** shows the week ahead for the selected place: soil moisture, soil temperature by depth, rain and humidity, plus today's sun times. It states what the data shows and gives no advice. It's the `farming` plugin, in [plugins/farming/](../plugins/farming/); add `farming` to `EXPO_PUBLIC_MORE_PLUGINS` to show it. **Its defaults are TMA's (Tanzania).**
 
-- **Soil data** comes from the [Open-Meteo Forecast API](https://open-meteo.com/en/docs) for now, through the `SoilDataSource` interface in [plugins/farming/soil/](../plugins/farming/soil/). To move to another source, add an implementation there and set `EXPO_PUBLIC_SOIL_PROVIDER`. The page doesn't change.
-- The defaults use `soil_temperature_6cm` (°C) and `soil_moisture_3_to_9cm` (m³/m³), because they sit near sowing depth. The 0 cm temperature is the bare surface.
-- The value shown is the hour nearest to now. Data is cached per place and refetched at most once an hour. A card is hidden when its value is null or the request fails.
-- **Bands**: `SOIL_MOISTURE_BANDS` and `SOIL_TEMPERATURE_BANDS` in [plugins/farming/settings.ts](../plugins/farming/settings.ts) hold the thresholds and the i18n keys for each band's wording. The thresholds can also be set with the env vars below. **The defaults are placeholders until the agromet team sets them.**
-- **Sun times** use the same shared card and Sunrise 3.0 cache as At sea.
-- **Open-Meteo terms**: the free API is for non-commercial use only. It's limited to under 10,000 calls a day, 5,000 an hour and 600 a minute, counted per IP address. For the commercial plan, set `EXPO_PUBLIC_OPEN_METEO_API_KEY`, and point `EXPO_PUBLIC_OPEN_METEO_API_URL` at the customer API server Open-Meteo gives you.
+Top to bottom:
+
+- **Soil moisture · weekly average** (highlighted): the band name as the headline, the percentage under it (with the band's Swahili name in other languages), a ten-segment scale from brown to blue with a marker at the value, and one observation line.
+- **Soil temperature**: the week's average at 10, 50 and 100 cm, as stacked soil layers, and one line on how it changes with depth ("Similar at all depths" under 1° of spread).
+- **The week ahead**: the date range, the week's rain total with the wettest one or two days named ("Little or no rain expected" under 1 mm), and the average humidity with one word: Dry, Comfortable or Humid.
+- **Sun times**: the shared card, "About {n} hours of daylight today."
+- **Read more**: Seasonal forecast and Agromet bulletins.
+
+A figure that's missing hides its card or row, never shows empty.
+
+### Data
+
+By default the figures come from the app's own forecast API (`EXPO_PUBLIC_PRIMARY_API_URL`, then `EXPO_PUBLIC_FALLBACK_API_URL`), with the same request, retries and fallback as the forecast. The response is read as a MET Norway-style (Locationforecast) forecast whose instant details also carry soil variables, as TMA's WRF feed does. The code is behind the `AgrometDataSource` interface in [plugins/farming/agromet/](../plugins/farming/agromet/) (`yr.ts`).
+
+- **Soil data at another URL, same shape:** set `EXPO_PUBLIC_AGROMET_API_URL`, and optionally `EXPO_PUBLIC_AGROMET_FALLBACK_API_URL`. The forecast's fallback isn't used for it.
+- **A differently shaped response:** add an `AgrometDataSource` implementation in `agromet/`, add it to `createAgrometDataSource` in `agromet/index.ts`, and set `EXPO_PUBLIC_AGROMET_PROVIDER` to its name (`EXPO_PUBLIC_SOIL_PROVIDER` is still read). The page doesn't change.
+
+The week is 7 local days (`EXPO_PUBLIC_APP_TIMEZONE`) from the forecast's first step; the first day counts from that step on.
+
+| Figure | Variable (TMA) | How |
+|---|---|---|
+| Soil moisture | instant `soil_moisture_0_10cm` (%) | mean of the week's steps × `percentFactor` |
+| Soil temperature, 10 cm | instant `soil_temperature_0_10cm` | mean of the week's steps |
+| Soil temperature, 50 cm | instant `soil_temperature_10_40cm` | mean of the week's steps |
+| Soil temperature, 100 cm | instant `soil_temperature_40_100cm` | mean of the week's steps |
+| Rain | `precipitation_amount` of `next_1_hours`, `next_6_hours` or `next_12_hours` | each step's shortest period; periods that overlap one already counted (a 3-hourly feed's 6-hour periods) are skipped. A period spanning midnight is shared between the days by hours. A day is missing unless its hours are all covered, and the total unless every day is there. |
+| Humidity | instant `relative_humidity` (%) | mean of the week's steps |
+
+Temperatures and rain are converted using the units in `meta.units`. An average needs at least half the week's steps to have a value (`minHourlyCoverage`). Data is cached per place, refetched at most hourly, and the last week stays cached for offline use, with "Updated [time]".
+
+### config.json
+
+[plugins/farming/config.json](../plugins/farming/config.json) holds what the page shows and how it words it. A deployment's templates overwrite it.
+
+- `soilMoisture.variable`: the instant moisture variable (`soil_moisture_0_10cm`).
+- `soilMoisture.percentFactor`: the value × this = the percent the bands use. 1 for a source that sends percent (TMA); 100 for one that sends m³/m³.
+- `soilMoisture.secondLanguage`: the language whose band name shows next to the percentage in other languages (`"sw"`), or `null` for none.
+- `soilMoisture.bands`: TMA's ten bands, `{ min, max, key }` in percent, lowest first. **`min` is inclusive and `max` exclusive, and the top band also takes 100, for TMA to confirm.** Out-of-range values are clamped to 0–100. Each `key` names its strings under `farming.moisture.bands` and `farming.moisture.observation`.
+- `soilTemperature.depths`: the rows, top first. `variable` is the source's layer, `layer` its true range (for reference), and `label` what the row shows ("{label} deep"). To show the true depths, set `label` to the layer, e.g. `"10–40 cm"`.
+- `soilTemperature.similarWithinC`: under this spread (°C), "Similar at all depths".
+- `rain.littleOrNoneBelowMm`: a week under this is "Little or no rain expected" (1).
+- `rain.wetDayFromMm`, `rain.secondDayShare`: a day needs 1 mm to be named among the wettest. The second-wettest is named too when it has at least half the wettest day's rain.
+- `humidity.dryBelow`, `humidity.humidFrom`: weekly mean relative humidity. Below 40% is Dry, from 70% Humid, and in between Comfortable.
+
+### Environment
 
 ```env
-EXPO_PUBLIC_SOIL_PROVIDER='open-meteo'
-EXPO_PUBLIC_OPEN_METEO_API_URL='https://api.open-meteo.com/v1/forecast'
-EXPO_PUBLIC_OPEN_METEO_API_KEY=''
-EXPO_PUBLIC_OPEN_METEO_SOIL_TEMPERATURE_VAR='soil_temperature_6cm'
-EXPO_PUBLIC_OPEN_METEO_SOIL_MOISTURE_VAR='soil_moisture_3_to_9cm'
-# m³/m³: dry below, too wet from
-EXPO_PUBLIC_SOIL_MOISTURE_DRY_BELOW='0.15'
-EXPO_PUBLIC_SOIL_MOISTURE_TOO_WET_FROM='0.35'
-# °C: too cold below, cool below, too hot from
-EXPO_PUBLIC_SOIL_TEMPERATURE_COLD_BELOW='12'
-EXPO_PUBLIC_SOIL_TEMPERATURE_COOL_BELOW='20'
-EXPO_PUBLIC_SOIL_TEMPERATURE_HOT_FROM='40'
+EXPO_PUBLIC_AGROMET_PROVIDER='yr'
+# Unset: the forecast API and its fallback.
+EXPO_PUBLIC_AGROMET_API_URL=''
+EXPO_PUBLIC_AGROMET_FALLBACK_API_URL=''
 EXPO_PUBLIC_SEASONAL_FORECAST_URL='https://www.meteo.go.tz/publications/seasonal-weather-forecast'
 EXPO_PUBLIC_AGROMET_BULLETINS_URL='https://www.meteo.go.tz/publications/agrometeorological-bulletins'
 ```
 
-All of these are optional. The values above are the defaults.
+All of these are optional. The values above are the defaults. The Open-Meteo settings (`EXPO_PUBLIC_OPEN_METEO_API_URL`, `EXPO_PUBLIC_OPEN_METEO_API_KEY`) and the old `EXPO_PUBLIC_OPEN_METEO_SOIL_*_VAR`, `EXPO_PUBLIC_SOIL_MOISTURE_*` and `EXPO_PUBLIC_SOIL_TEMPERATURE_*` variables are no longer read.
 
 ---
 

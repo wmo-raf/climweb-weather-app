@@ -171,6 +171,15 @@
         "fri": "Jimaata",
         "sat": "Sanbataa"
       },
+      "daysShort": {
+        "sun": "Dilbata",
+        "mon": "Wixata",
+        "tue": "Kibxata",
+        "wed": "Roobii",
+        "thu": "Kamisa",
+        "fri": "Jimaata",
+        "sat": "Sanbataa"
+      },
       "periods": {
         "morning": "Ganama",
         "afternoon": "Guyyaa / Waaree Booda",
@@ -496,7 +505,7 @@
         "description": "Wind, rain, warnings and sun times"
       },
       "farming": {
-        "description": "Water in the soil, soil heat, sun times"
+        "description": "Soil moisture, soil temperature, rain and sun times"
       }
     },
     "atSea": {
@@ -652,47 +661,71 @@
     "farming": {
       "title": "For farming",
       "moisture": {
-        "label": "Water in the soil",
-        "zones": {
+        "label": "Soil moisture · weekly average",
+        "value": "{{value}}%",
+        "spoken": "Soil moisture, weekly average, {{value}} percent, {{band}}",
+        "bands": {
+          "extremeDry": "Extreme Dry",
+          "veryDry": "Very Dry",
           "dry": "Dry",
-          "good": "Good",
-          "tooWet": "Too wet"
+          "slightlyDry": "Slightly Dry",
+          "moderate": "Moderate",
+          "slightlyWet": "Slightly Wet",
+          "wet": "Wet",
+          "veryWet": "Very Wet",
+          "extremelyWet": "Extremely Wet",
+          "saturated": "Saturated"
         },
-        "dry": {
-          "headline": "Too dry to plant",
-          "advice": "The soil is too dry for planting. Wait for rain before sowing."
+        "scale": {
+          "dry": "Extreme dry",
+          "middle": "Moderate",
+          "wet": "Saturated"
         },
-        "good": {
-          "headline": "Enough to plant",
-          "advice": "The soil is wet enough for planting this week."
-        },
-        "tooWet": {
-          "headline": "Too wet to plant",
-          "advice": "The soil is waterlogged. Wait for it to drain before planting."
+        "observation": {
+          "extremeDry": "On average this week, moisture is extremely dry: the driest band.",
+          "veryDry": "On average this week, moisture is very dry: between extremely dry and dry.",
+          "dry": "On average this week, moisture is dry: between very dry and slightly dry.",
+          "slightlyDry": "On average this week, moisture is slightly dry: between dry and moderate.",
+          "moderate": "On average this week, moisture is moderate: between slightly dry and slightly wet.",
+          "slightlyWet": "On average this week, moisture is slightly wet: between moderate and wet.",
+          "wet": "On average this week, moisture is wet: between slightly wet and very wet.",
+          "veryWet": "On average this week, moisture is very wet: between wet and extremely wet.",
+          "extremelyWet": "On average this week, moisture is extremely wet: between very wet and saturated.",
+          "saturated": "On average this week, the soil is saturated: the wettest band."
         }
       },
       "temperature": {
         "label": "Soil temperature",
-        "value": "{{temp}}, {{words}}",
-        "cold": {
-          "words": "too cold",
-          "advice": "Too cold for most seeds to sprout."
-        },
-        "cool": {
-          "words": "cool",
-          "advice": "Seeds will sprout slowly."
-        },
-        "warm": {
-          "words": "warm enough",
-          "advice": "Seeds will sprout well."
-        },
-        "hot": {
-          "words": "too hot",
-          "advice": "The top of the soil is very hot. Seeds may dry out."
+        "subtitle": "Average for the week, by depth",
+        "depth": "{{depth}} deep",
+        "observation": {
+          "similar": "Similar at all depths.",
+          "surfaceWarmest": "Warmest near the surface, cooler deeper down.",
+          "deepWarmest": "Coolest near the surface, warmer deeper down.",
+          "middleWarmest": "Warmest around {{depth}} deep, cooler above and below."
         }
       },
-      "daylight_one": "About {{count}} hour of daylight for field work today",
-      "daylight_other": "About {{count}} hours of daylight for field work today",
+      "week": {
+        "title": "The week ahead",
+        "range": "{{startDay}} {{startDate}} – {{endDay}} {{endDate}} {{endMonth}}",
+        "rangeAcrossMonths": "{{startDay}} {{startDate}} {{startMonth}} – {{endDay}} {{endDate}} {{endMonth}}",
+        "rain": {
+          "label": "Rain this week",
+          "total": "{{amount}} in total",
+          "wettestOne": "Most falls {{day}}.",
+          "wettestTwo": "Most falls {{first}} and {{second}}.",
+          "littleOrNone": "Little or no rain expected"
+        },
+        "humidity": {
+          "label": "Humidity this week",
+          "value": "{{value}}% on average",
+          "bands": {
+            "dry": "Dry",
+            "comfortable": "Comfortable",
+            "humid": "Humid"
+          }
+        }
+      },
       "readMore": {
         "seasonalForecast": "Seasonal forecast",
         "agrometBulletins": "Agromet bulletins"
