@@ -47,12 +47,12 @@ describe("parseYrForecast with 3-hourly steps (WRF)", () => {
   test("a step with no period block keeps its temperature, with no symbol, rain or period", () => {
     const last = steps[steps.length - 1];
     expect(last).toMatchObject({ weatherSymbol: "??", precipitation: "-", period: undefined });
-    expect(last.temperature).toBe(raw[raw.length - 1].data.instant.details.air_temperature);
+    expect(last.temperature).toBe(raw[raw.length - 1].data.instant!.details.air_temperature);
   });
 
   test("keeps wind direction, and has no gusts when none are sent", () => {
-    expect(steps[0].windDirection).toBe(raw[0].data.instant.details.wind_from_direction);
-    expect(steps[0].windSpeed).toBe(raw[0].data.instant.details.wind_speed);
+    expect(steps[0].windDirection).toBe(raw[0].data.instant!.details.wind_from_direction);
+    expect(steps[0].windSpeed).toBe(raw[0].data.instant!.details.wind_speed);
     expect(steps.every(s => s.windGust === undefined)).toBe(true);
   });
 
@@ -175,5 +175,16 @@ describe("modeDirection", () => {
 
   test("undefined with no directions", () => {
     expect(modeDirection([{ speed: 3 }, {}])).toBeUndefined();
+  });
+});
+
+describe("steps without instant details (TMA's WRF feed starts with two)", () => {
+  const raw = require("../../../plugins/farming/agromet/tma-forecast.test.json");
+
+  test.each(["steps", "blocks"] as const)("parse in the %s layout, the first day's figures from the steps that have them", layout => {
+    const { days } = parseYrForecast(raw, layout);
+    expect(days[0].day.startsWith("2026-12-02")).toBe(true);
+    expect(days[0].maxTemperature).toBe(26.8);
+    expect(days.flatMap(d => d.steps).every(s => !Number.isNaN(s.temperature))).toBe(true);
   });
 });
