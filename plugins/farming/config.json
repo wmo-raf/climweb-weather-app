@@ -1,0 +1,37 @@
+{
+  "soilMoisture": {
+    "variable": "soil_moisture_0_10cm",
+    "percentFactor": 1,
+    "secondLanguage": "sw",
+    "bands": [
+      { "min": 0, "max": 10, "key": "extremeDry" },
+      { "min": 10, "max": 20, "key": "veryDry" },
+      { "min": 20, "max": 30, "key": "dry" },
+      { "min": 30, "max": 40, "key": "slightlyDry" },
+      { "min": 40, "max": 50, "key": "moderate" },
+      { "min": 50, "max": 60, "key": "slightlyWet" },
+      { "min": 60, "max": 70, "key": "wet" },
+      { "min": 70, "max": 80, "key": "veryWet" },
+      { "min": 80, "max": 90, "key": "extremelyWet" },
+      { "min": 90, "max": 100, "key": "saturated" }
+    ]
+  },
+  "soilTemperature": {
+    "depths": [
+      { "depthCm": 10, "variable": "soil_temperature_0_10cm", "layer": "0–10 cm", "label": "10 cm" },
+      { "depthCm": 50, "variable": "soil_temperature_10_40cm", "layer": "10–40 cm", "label": "50 cm" },
+      { "depthCm": 100, "variable": "soil_temperature_40_100cm", "layer": "40–100 cm", "label": "100 cm" }
+    ],
+    "similarWithinC": 1
+  },
+  "rain": {
+    "littleOrNoneBelowMm": 1,
+    "wetDayFromMm": 1,
+    "secondDayShare": 0.5
+  },
+  "humidity": {
+    "dryBelow": 40,
+    "humidFrom": 70
+  },
+  "minHourlyCoverage": 0.5
+}

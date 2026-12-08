@@ -52,6 +52,26 @@ export const Colors = {
     advisoryDangerBg: '#FCE8E6',
     advisoryDanger: '#B3261E',
     advisoryDangerTitle: '#8C1D18',
+
+    // For farming soil moisture scale, one segment per band: brown (extreme
+    // dry) through to blue (saturated). Graphic only; the text beside it uses
+    // the text tokens.
+    soilMoisture1: '#7A4A21',
+    soilMoisture2: '#99643A',
+    soilMoisture3: '#B4824F',
+    soilMoisture4: '#CBA36F',
+    soilMoisture5: '#D8C69A',
+    soilMoisture6: '#A9CCDB',
+    soilMoisture7: '#7DB2D6',
+    soilMoisture8: '#4E93C9',
+    soilMoisture9: '#2B72B4',
+    soilMoisture10: '#1A4D8A',
+    // Soil temperature layers, darker with depth, and their text (7:1 or
+    // more on each).
+    soilLayer1: '#F3E7D7',
+    soilLayer2: '#E6CFB1',
+    soilLayer3: '#D4B38A',
+    soilLayerText: '#2B1D10',
   },
   dark: {
     primary: '#6FB3EA',
@@ -97,6 +117,23 @@ export const Colors = {
     advisoryDangerBg: '#2E1412',
     advisoryDanger: '#F28B82',
     advisoryDangerTitle: '#F9BDB7',
+
+    // Lifted a little to read against the dark card.
+    soilMoisture1: '#9A6533',
+    soilMoisture2: '#AE7B4B',
+    soilMoisture3: '#C29463',
+    soilMoisture4: '#D3AE7E',
+    soilMoisture5: '#D6C9A2',
+    soilMoisture6: '#9CC3D6',
+    soilMoisture7: '#73AAD3',
+    soilMoisture8: '#4E92CC',
+    soilMoisture9: '#3779BE',
+    soilMoisture10: '#2A5FA3',
+    // Dark browns, darker with depth, with light text (10:1 or more).
+    soilLayer1: '#3D3024',
+    soilLayer2: '#30251B',
+    soilLayer3: '#231A13',
+    soilLayerText: '#F4EADF',
   },
 } as const;
 

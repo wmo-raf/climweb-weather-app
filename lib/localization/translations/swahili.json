@@ -172,6 +172,15 @@
         "fri": "Ijumaa",
         "sat": "Jumamosi"
       },
+      "daysShort": {
+        "sun": "Jumapili",
+        "mon": "Jumatatu",
+        "tue": "Jumanne",
+        "wed": "Jumatano",
+        "thu": "Alhamisi",
+        "fri": "Ijumaa",
+        "sat": "Jumamosi"
+      },
       "periods": {
         "morning": "Asubuhi",
         "afternoon": "Mchana",
@@ -536,7 +545,7 @@
         "description": "Upepo, mvua, hatari na vipindi vya jua"
       },
       "farming": {
-        "description": "Unyevunyevu wa udongo, joto la udongo na vipindi vya jua"
+        "description": "Unyevu wa udongo, joto la udongo, mvua na vipindi vya jua"
       }
     },
     "atSea": {
@@ -692,47 +701,71 @@
     "farming": {
       "title": "Kwa ajili ya kilimo",
       "moisture": {
-        "label": "Maji yaliyomo kwenye udongo",
-        "zones": {
+        "label": "Unyevu wa udongo · wastani wa wiki",
+        "value": "{{value}}%",
+        "spoken": "Unyevu wa udongo, wastani wa wiki, asilimia {{value}}, {{band}}",
+        "bands": {
+          "extremeDry": "Ukavu Uliokithiri Sana",
+          "veryDry": "Ukavu Mkubwa",
           "dry": "Ukavu",
-          "good": "Kiwango kizuri",
-          "tooWet": "Majimaji kupita kiasi"
+          "slightlyDry": "Ukavu wa Kiasi",
+          "moderate": "Unyevunyevu Wastani",
+          "slightlyWet": "Unyevunyevu wa Kiasi",
+          "wet": "Chepechepe",
+          "veryWet": "Unyevunyevu Mkubwa",
+          "extremelyWet": "Unyevunyevu Uliokithiri",
+          "saturated": "Udongo Umejaa Maji"
         },
-        "dry": {
-          "headline": "Udongo mkavu mno kwa kupanda",
-          "advice": "Udongo umekauka mno kwa ajili ya kupanda. Subiri mvua inyeshe kabla ya kupanda mbegu."
+        "scale": {
+          "dry": "Ukavu uliokithiri",
+          "middle": "Wastani",
+          "wet": "Umejaa maji"
         },
-        "good": {
-          "headline": "Unyevu wa kutosha kwa kupanda",
-          "advice": "Udongo una unyevu wa kutosha kwa ajili ya kupanda wiki hii."
-        },
-        "tooWet": {
-          "headline": "Udongo una maji mengi mno kwa kupanda",
-          "advice": "Udongo umejaa maji. Subiri maji yapungue kabla ya kupanda."
+        "observation": {
+          "extremeDry": "Kwa wastani wiki hii, unyevu wa udongo uko katika kiwango cha ukavu uliokithiri sana: kiwango kikavu zaidi.",
+          "veryDry": "Kwa wastani wiki hii, unyevu wa udongo uko katika kiwango cha ukavu mkubwa: kati ya ukavu uliokithiri sana na ukavu.",
+          "dry": "Kwa wastani wiki hii, unyevu wa udongo uko katika kiwango cha ukavu: kati ya ukavu mkubwa na ukavu wa kiasi.",
+          "slightlyDry": "Kwa wastani wiki hii, unyevu wa udongo uko katika kiwango cha ukavu wa kiasi: kati ya ukavu na unyevunyevu wastani.",
+          "moderate": "Kwa wastani wiki hii, unyevu wa udongo uko katika kiwango cha unyevunyevu wastani: kati ya ukavu wa kiasi na unyevunyevu wa kiasi.",
+          "slightlyWet": "Kwa wastani wiki hii, unyevu wa udongo uko katika kiwango cha unyevunyevu wa kiasi: kati ya unyevunyevu wastani na chepechepe.",
+          "wet": "Kwa wastani wiki hii, unyevu wa udongo uko katika kiwango cha chepechepe: kati ya unyevunyevu wa kiasi na unyevunyevu mkubwa.",
+          "veryWet": "Kwa wastani wiki hii, unyevu wa udongo uko katika kiwango cha unyevunyevu mkubwa: kati ya chepechepe na unyevunyevu uliokithiri.",
+          "extremelyWet": "Kwa wastani wiki hii, unyevu wa udongo uko katika kiwango cha unyevunyevu uliokithiri: kati ya unyevunyevu mkubwa na udongo umejaa maji.",
+          "saturated": "Kwa wastani wiki hii, udongo umejaa maji: kiwango chenye unyevu zaidi."
         }
       },
       "temperature": {
         "label": "Joto la udongo",
-        "value": "{{temp}}, {{words}}",
-        "cold": {
-          "words": "baridi kupita kiasi",
-          "advice": "Udongo una baridi kupita kiasi kwa mbegu nyingi kuota."
-        },
-        "cool": {
-          "words": "baridi kiasi",
-          "advice": "Mbegu zitaota taratibu."
-        },
-        "warm": {
-          "words": "joto la kutosha",
-          "advice": "Mbegu zitaota vizuri."
-        },
-        "hot": {
-          "words": "joto kali kupita kiasi",
-          "advice": "Tabaka la juu la udongo lina joto kali sana. Mbegu zinaweza kukauka."
+        "subtitle": "Wastani wa wiki, kwa kina",
+        "depth": "Kina cha {{depth}}",
+        "observation": {
+          "similar": "Linafanana katika kina zote.",
+          "surfaceWarmest": "Joto zaidi karibu na uso, baridi zaidi kwenda chini.",
+          "deepWarmest": "Baridi zaidi karibu na uso, joto zaidi kwenda chini.",
+          "middleWarmest": "Joto zaidi karibu na kina cha {{depth}}, baridi zaidi juu na chini."
         }
       },
-      "daylight_one": "Takribani saa {{count}} za mwanga wa jua kwa shughuli za shambani leo",
-      "daylight_other": "Takribani saa {{count}} za mwanga wa jua kwa shughuli za shambani leo",
+      "week": {
+        "title": "Wiki ijayo",
+        "range": "{{startDay}} {{startDate}} – {{endDay}} {{endDate}} {{endMonth}}",
+        "rangeAcrossMonths": "{{startDay}} {{startDate}} {{startMonth}} – {{endDay}} {{endDate}} {{endMonth}}",
+        "rain": {
+          "label": "Mvua wiki hii",
+          "total": "{{amount}} kwa jumla",
+          "wettestOne": "Nyingi zaidi inatarajiwa {{day}}.",
+          "wettestTwo": "Nyingi zaidi inatarajiwa {{first}} na {{second}}.",
+          "littleOrNone": "Mvua kidogo au hakuna inatarajiwa"
+        },
+        "humidity": {
+          "label": "Unyevu wa hewa wiki hii",
+          "value": "Wastani wa {{value}}%",
+          "bands": {
+            "dry": "Kavu",
+            "comfortable": "Ya kuridhisha",
+            "humid": "Unyevu mwingi"
+          }
+        }
+      },
       "readMore": {
         "seasonalForecast": "Utabiri wa msimu",
         "agrometBulletins": "Majarida ya hali ya hewa-kilimo"
