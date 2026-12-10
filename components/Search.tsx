@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import { StyleSheet, TouchableOpacity, View, ActivityIndicator } from 'react-native';
 import { Dialog, Portal, Button, Text } from 'react-native-paper';
 import { isNil } from 'lodash';
@@ -9,7 +9,7 @@ import {
   TAutocompleteDropdownItem,
 } from '@/lib/autocomplete';
 
-import { placeByCurrentLocation } from '@/lib/geo/location';
+import { locationErrorKey, type LocationErrorKey, placeByCurrentLocation } from '@/lib/geo/location';
 import { Place } from '@/lib/geo/places';
 
 import geonames from '@/assets/geonames.json'
@@ -30,31 +30,40 @@ export const Search = ({ setLocation }: SearchProps) => {
   const colors = useTheme();
   const styles = useMemo(() => makeStyles(colors), [colors]);
   const [visible, setVisible] = useState(false);
+  const [gpsError, setGpsError] = useState<LocationErrorKey>("places.locationError.message");
 
   const showDialog = () => setVisible(true);
   const hideDialog = () => setVisible(false);
 
   const [gpsSearch, setGPSSearch] = useState<GPS>("INACTIVE");
 
+  const gpsRequest = useRef(0);
   const handleSelect = (item: TAutocompleteDropdownItem) => {
     if (item) {
+      gpsRequest.current++;
+      setGPSSearch("INACTIVE");
       setLocation(geonames[item.id]);
     }
   };
 
   const handlePlaceByCurrentLocation = async () => {
+    if (gpsSearch === "SEARCHING") return;
+    const request = ++gpsRequest.current;
     setGPSSearch("SEARCHING")
 
     try {
       const place = await placeByCurrentLocation()
+      if (request !== gpsRequest.current) return;
       if (place) {
         setGPSSearch("INACTIVE")
         setLocation(place)
       }
-    } catch {
+    } catch (error) {
+      if (request !== gpsRequest.current) return;
+      setGpsError(locationErrorKey(error));
       setGPSSearch("FAILED")
       showDialog();
-      console.error("Not able to set closest place to current location.")
+      if (__DEV__) console.info("GPS location resolution failed:", locationErrorKey(error));
     }
   }
 
@@ -71,7 +80,7 @@ export const Search = ({ setLocation }: SearchProps) => {
           debounce={100}
           showChevron={false}
           showClear={false}
-          RightIconComponent={<TouchableOpacity accessible={true} accessibilityLabel='Go to current location' onPress={handlePlaceByCurrentLocation} hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}><Icon source={locationAnchor} size={24} /></TouchableOpacity>}
+          RightIconComponent={<TouchableOpacity accessible={true} accessibilityLabel={t('places.useCurrentLocation')} disabled={gpsSearch === 'SEARCHING'} onPress={handlePlaceByCurrentLocation} hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}><Icon source={locationAnchor} size={24} /></TouchableOpacity>}
           LeftComponent={<TouchableOpacity accessible={true} accessibilityLabel='Search' onPress={() => { }} hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}><Icon source={'magnify'} color={colors.primary} size={24} /></TouchableOpacity>}
           useFilter={true}
           suggestionsListContainerStyle={styles.suggestionListStyle}
@@ -85,7 +94,7 @@ export const Search = ({ setLocation }: SearchProps) => {
         <Dialog visible={visible} onDismiss={hideDialog} style={styles.dialogStyle}>
           <Dialog.Title style={styles.whiteText}>{t("common.alerts.title")}</Dialog.Title>
           <Dialog.Content>
-            <Text variant="bodyMedium" style={styles.whiteText}>{t("places.locationError.message")}</Text>
+            <Text variant="bodyMedium" style={styles.whiteText}>{t(gpsError)}</Text>
           </Dialog.Content>
           <Dialog.Actions>
             <Button onPress={hideDialog} style={styles.dialogButton}><Text style={styles.whiteText}>{t("common.actions.dismiss")}</Text></Button>

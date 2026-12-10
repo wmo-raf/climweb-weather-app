@@ -1,34 +1,38 @@
 import * as ExpoLocation from 'expo-location';
-import { Place } from '@/lib/geo/places'
-
-import { snapToPlace } from './places';
+import type { Place } from './places';
+import { findNearestPlace } from './places';
+import { GPS_NAMING_THRESHOLDS, GPS_COVERAGE } from '@/config';
+import { withinCoverage } from './gps-policy';
+import { resolveGpsPlace } from './gps-resolver';
+import i18n from '@/lib/localization/i18n';
 
 export type Location = { lat: number; long: number };
+export type LocationErrorKey = 'places.locationError.permission' | 'places.locationError.coverage' | 'places.locationError.message';
 
-async function queryLocation(): Promise<{ lat: number, lon: number }> {
+export class LocationError extends Error {
+  constructor(public readonly key: LocationErrorKey) {
+    super(key);
+  }
+}
+
+export const locationErrorKey = (error: unknown): LocationErrorKey =>
+  error instanceof LocationError ? error.key : 'places.locationError.message';
+
+export async function placeByCurrentLocation(): Promise<Place> {
   const { status } = await ExpoLocation.requestForegroundPermissionsAsync();
-  if (status !== 'granted') {
-    throw new Error('Location permission denied.');
+  if (status !== 'granted') throw new LocationError('places.locationError.permission');
+  const { coords } = await ExpoLocation.getCurrentPositionAsync({ accuracy: ExpoLocation.LocationAccuracy.Highest });
+  const point = { lat: coords.latitude, long: coords.longitude };
+  if (!withinCoverage(point, GPS_COVERAGE)) {
+    if (__DEV__) console.info('GPS coverage check failed:', {
+      latitude: point.lat,
+      longitude: point.long,
+      coverage: GPS_COVERAGE ?? 'Invalid or missing bounding box',
+    });
+    throw new LocationError('places.locationError.coverage');
   }
-  const position = await ExpoLocation.getCurrentPositionAsync({ accuracy: ExpoLocation.LocationAccuracy.Highest });
-  return { lat: position.coords.latitude, lon: position.coords.longitude };
-}
-
-const getClosestPlace = (lat: number, lon: number): Place | undefined => {
-  const location: Location = { lat, long: lon };
-  return snapToPlace(location);
-}
-
-export const placeByCurrentLocation = async (): Promise<Place> => {
-  try {
-    const location = await queryLocation();
-    const closest = getClosestPlace(location.lat, location.lon);
-    if (!closest) {
-      throw new Error('Failed to get closest place to location.' + location);
-    }
-    return closest as Place;
-  } catch (error) {
-    console.error("Failed to get current location")
-    throw error
-  }
+  return resolveGpsPlace(point, findNearestPlace(point), GPS_NAMING_THRESHOLDS, {
+    current: i18n.t('places.currentLocation'),
+    near: name => i18n.t('places.nearPlace', { name }),
+  });
 }

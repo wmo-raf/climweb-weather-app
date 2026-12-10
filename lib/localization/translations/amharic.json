@@ -218,7 +218,12 @@
       "edit": "ተወዳጅ ቦታዎችን ያርትዑ",
       "yourPlaces": "የእርስዎ ቦታዎች",
       "searchLocation": "ቦታ ይፈልጉ",
+      "useCurrentLocation": "የአሁኑን አካባቢ ይጠቀሙ",
+      "currentLocation": "የአሁኑ አካባቢ",
+      "nearPlace": "በ{{name}} አቅራቢያ",
       "locationError": {
+        "permission": "የአካባቢ ፈቃድ ተከልክሏል። ጂፒኤስ ለመጠቀም ፈቃድ ይስጡ።",
+        "coverage": "የአሁኑ አካባቢዎ ከትንበያ ሽፋን ውጭ ነው።",
         "message": "በአቅራቢያዎ ያለውን ቦታ ለማግኘት አካባቢዎን መጠቀም አልተቻለም።"
       }
     },

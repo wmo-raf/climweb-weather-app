@@ -1032,3 +1032,17 @@ For a new deployment:
 4. Update `EXPO_PUBLIC_APP_COUNTRY_BBOX` to the new country's bounding box.
 5. Rebuild the app.
 
+
+## Exact GPS location forecasts
+
+GPS forecasts always use the device coordinates.
+Coverage uses `EXPO_PUBLIC_APP_COUNTRY_BBOX` (west,south,east,north, inclusive).
+Missing or invalid coverage rejects GPS rather than querying an unsupported point.
+The two optional thresholds are `EXPO_PUBLIC_GPS_PLACE_NAME_DISTANCE_KM` (1)
+and `EXPO_PUBLIC_GPS_NEAR_PLACE_DISTANCE_KM` (5). Both must be nonnegative
+and the first must not exceed the second. Invalid values use defaults.
+The bundled GeoNames index supplies the nearest place offline: within the
+first threshold use its name; within the second use a localized "Near" label;
+otherwise use localized "Current Location". The stored coordinates remain
+the actual GPS fix and drive the existing forecast request. Manual search
+still uses the selected indexed place and its coordinates.
