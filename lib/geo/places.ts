@@ -23,7 +23,7 @@ export type NearestPlaceResult = {
   distanceKm: number;
 };
 
-// The caller controls coverage validation. Both location modes use this scan.
+// The caller controls coverage validation. This lookup supplies the GPS display label.
 export function findNearestPlace(
   location: Location,
   places: readonly Place[] = geonames,

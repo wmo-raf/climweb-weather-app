@@ -1,5 +1,4 @@
 import * as ExpoLocation from 'expo-location';
-import * as config from '@/config';
 import { placeByCurrentLocation } from './location';
 import { useLocationStore } from '@/lib/store/location.store';
 
@@ -9,7 +8,6 @@ jest.mock('expo-location', () => ({
   LocationAccuracy: { Highest: 6 },
 }));
 jest.mock('@/config', () => ({
-  GPS_LOCATION_ENHANCED: true,
   GPS_COVERAGE: [33, 3, 48, 15],
   GPS_NAMING_THRESHOLDS: { place: 1, near: 5 },
 }));
@@ -31,7 +29,7 @@ const permission = ExpoLocation.requestForegroundPermissionsAsync as jest.Mock;
 const position = ExpoLocation.getCurrentPositionAsync as jest.Mock;
 beforeEach(() => {
   jest.clearAllMocks();
-  Object.assign(jest.requireMock('@/config'), { GPS_LOCATION_ENHANCED: true, GPS_COVERAGE: [33, 3, 48, 15] });
+  Object.assign(jest.requireMock('@/config'), { GPS_COVERAGE: [33, 3, 48, 15] });
   permission.mockResolvedValue({ status: 'granted' });
   position.mockResolvedValue({ coords: { latitude: 9.02, longitude: 38 } });
   process.env.EXPO_PUBLIC_APP_COUNTRY_BBOX = '33,3,48,15';
@@ -83,7 +81,9 @@ test('missing or invalid coverage retains the selected location', async () => {
   });
 });
 
-test('disabled exact GPS mode retains legacy indexed coordinates', async () => {
-  Object.assign(jest.requireMock('@/config'), { GPS_LOCATION_ENHANCED: false });
-  await expect(placeByCurrentLocation()).resolves.toMatchObject({ name: 'Town', latitude: 9, longitude: 38 });
+test('nearby indexed place supplies only the name, including within the first threshold', async () => {
+  position.mockResolvedValue({ coords: { latitude: 9.000123, longitude: 38.000456 } });
+  await expect(placeByCurrentLocation()).resolves.toEqual({
+    name: 'Town', latitude: 9.000123, longitude: 38.000456,
+  });
 });

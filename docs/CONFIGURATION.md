@@ -1033,9 +1033,9 @@ For a new deployment:
 5. Rebuild the app.
 
 
-## Enhanced GPS location
+## Exact GPS location forecasts
 
-Country templates can opt in with `EXPO_PUBLIC_GPS_LOCATION_ENHANCED=true`.
+GPS forecasts always use the device coordinates.
 Coverage uses `EXPO_PUBLIC_APP_COUNTRY_BBOX` (west,south,east,north, inclusive).
 Missing or invalid coverage rejects GPS rather than querying an unsupported point.
 The two optional thresholds are `EXPO_PUBLIC_GPS_PLACE_NAME_DISTANCE_KM` (1)
@@ -1045,5 +1045,4 @@ The bundled GeoNames index supplies the nearest place offline: within the
 first threshold use its name; within the second use a localized "Near" label;
 otherwise use localized "Current Location". The stored coordinates remain
 the actual GPS fix and drive the existing forecast request. Manual search
-still uses the selected indexed place and its coordinates. Unset or false
-keeps the legacy GPS snapping algorithm.
+still uses the selected indexed place and its coordinates.

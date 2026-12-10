@@ -1,7 +1,7 @@
 import * as ExpoLocation from 'expo-location';
 import type { Place } from './places';
-import { findNearestPlace, snapToPlace } from './places';
-import { GPS_LOCATION_ENHANCED, GPS_NAMING_THRESHOLDS, GPS_COVERAGE } from '@/config';
+import { findNearestPlace } from './places';
+import { GPS_NAMING_THRESHOLDS, GPS_COVERAGE } from '@/config';
 import { withinCoverage } from './gps-policy';
 import { resolveGpsPlace } from './gps-resolver';
 import i18n from '@/lib/localization/i18n';
@@ -23,11 +23,6 @@ export async function placeByCurrentLocation(): Promise<Place> {
   if (status !== 'granted') throw new LocationError('places.locationError.permission');
   const { coords } = await ExpoLocation.getCurrentPositionAsync({ accuracy: ExpoLocation.LocationAccuracy.Highest });
   const point = { lat: coords.latitude, long: coords.longitude };
-  if (!GPS_LOCATION_ENHANCED) {
-    const closest = snapToPlace(point);
-    if (!closest) throw new LocationError('places.locationError.message');
-    return closest;
-  }
   if (!withinCoverage(point, GPS_COVERAGE)) {
     if (__DEV__) console.info('GPS coverage check failed:', {
       latitude: point.lat,
