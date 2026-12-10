@@ -1,7 +1,6 @@
 import * as ExpoLocation from 'expo-location';
 import type { Place } from './places';
-import { snapToPlace } from './places';
-import geonames from '@/assets/geonames.json';
+import { findNearestPlace, snapToPlace } from './places';
 import { GPS_LOCATION_ENHANCED, GPS_NAMING_THRESHOLDS, GPS_COVERAGE } from '@/config';
 import { withinCoverage } from './gps-policy';
 import { resolveGpsPlace } from './gps-resolver';
@@ -37,7 +36,7 @@ export async function placeByCurrentLocation(): Promise<Place> {
     });
     throw new LocationError('places.locationError.coverage');
   }
-  return resolveGpsPlace(point, geonames, GPS_NAMING_THRESHOLDS, {
+  return resolveGpsPlace(point, findNearestPlace(point), GPS_NAMING_THRESHOLDS, {
     current: i18n.t('places.currentLocation'),
     near: name => i18n.t('places.nearPlace', { name }),
   });

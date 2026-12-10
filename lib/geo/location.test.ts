@@ -1,4 +1,5 @@
 import * as ExpoLocation from 'expo-location';
+import * as config from '@/config';
 import { placeByCurrentLocation } from './location';
 import { useLocationStore } from '@/lib/store/location.store';
 
@@ -30,8 +31,10 @@ const permission = ExpoLocation.requestForegroundPermissionsAsync as jest.Mock;
 const position = ExpoLocation.getCurrentPositionAsync as jest.Mock;
 beforeEach(() => {
   jest.clearAllMocks();
+  Object.assign(jest.requireMock('@/config'), { GPS_LOCATION_ENHANCED: true, GPS_COVERAGE: [33, 3, 48, 15] });
   permission.mockResolvedValue({ status: 'granted' });
   position.mockResolvedValue({ coords: { latitude: 9.02, longitude: 38 } });
+  process.env.EXPO_PUBLIC_APP_COUNTRY_BBOX = '33,3,48,15';
   useLocationStore.setState({ name: '', lat: undefined, lon: undefined, loading: false, error: undefined });
 });
 
@@ -69,4 +72,18 @@ test('an unsuccessful GPS attempt leaves a manually selected location intact', a
   expect(useLocationStore.getState()).toMatchObject({
     name: 'Manual', lat: 9, lon: 38, loading: false, error: 'places.locationError.permission',
   });
+});
+
+test('missing or invalid coverage retains the selected location', async () => {
+  Object.assign(jest.requireMock('@/config'), { GPS_COVERAGE: undefined });
+  useLocationStore.getState().setLocation({ name: 'Manual', lat: 9, lon: 38 });
+  await useLocationStore.getState().getPreciseLocation();
+  expect(useLocationStore.getState()).toMatchObject({
+    name: 'Manual', lat: 9, lon: 38, loading: false, error: 'places.locationError.coverage',
+  });
+});
+
+test('disabled exact GPS mode retains legacy indexed coordinates', async () => {
+  Object.assign(jest.requireMock('@/config'), { GPS_LOCATION_ENHANCED: false });
+  await expect(placeByCurrentLocation()).resolves.toMatchObject({ name: 'Town', latitude: 9, longitude: 38 });
 });
