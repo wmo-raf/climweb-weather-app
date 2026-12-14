@@ -218,7 +218,12 @@
       "edit": "Hariri maeneo unayopendelea",
       "yourPlaces": "Maeneo unayopendelea",
       "searchLocation": "Tafuta eneo",
+      "useCurrentLocation": "Tumia eneo la sasa",
+      "currentLocation": "Eneo la sasa",
+      "nearPlace": "Karibu na {{name}}",
       "locationError": {
+        "permission": "Ruhusa ya eneo imekataliwa. Ruhusu ufikiaji wa eneo ili kutumia GPS.",
+        "coverage": "Eneo lako la sasa liko nje ya eneo linalofunikwa na utabiri.",
         "message": "Imeshindikana kutumia taarifa za eneo lako kutafuta eneo lililo karibu zaidi."
       }
     },

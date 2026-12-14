@@ -218,7 +218,12 @@
       "edit": "Edit favourite places",
       "yourPlaces": "Your favourite places",
       "searchLocation": "Search location",
+      "useCurrentLocation": "Use current location",
+      "currentLocation": "Current Location",
+      "nearPlace": "Near {{name}}",
       "locationError": {
+        "permission": "Location permission denied. Allow location access to use your GPS location.",
+        "coverage": "Your current location is outside the supported forecast area.",
         "message": "Not able to use your location to find the closest place."
       }
     },

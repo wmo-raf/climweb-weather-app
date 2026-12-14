@@ -218,7 +218,12 @@
       "edit": "Edit favourite places",
       "yourPlaces": "Your favourite places",
       "searchLocation": "Search location",
+      "useCurrentLocation": "Isticmaal goobta hadda",
+      "currentLocation": "Goobta hadda",
+      "nearPlace": "U dhow {{name}}",
       "locationError": {
+        "permission": "Oggolaanshaha goobta waa la diiday. Oggolow gelitaanka goobta si aad GPS u isticmaasho.",
+        "coverage": "Goobtaadu waxay ka baxsan tahay aagga saadaasha la taageero.",
         "message": "Not able to use your location to find the closest place."
       }
     },

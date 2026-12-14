@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
 
-import { placeByCurrentLocation } from '@/lib/geo/location';
+import { locationErrorKey, placeByCurrentLocation } from '@/lib/geo/location';
 import { jsonStorage } from '@/lib/storage';
 
 type LocationState = {
@@ -25,7 +25,7 @@ type LocationActions = {
 
 export const useLocationStore = create<LocationState & LocationActions>()(
   persist(
-    (set) => ({
+    (set, get) => ({
       name: '',
       lat: undefined,
       lon: undefined,
@@ -35,17 +35,19 @@ export const useLocationStore = create<LocationState & LocationActions>()(
       setName: (name) => set({ name }),
       setLat: (lat) => set({ lat }),
       setLon: (lon) => set({ lon }),
-      setLocation: ({ name, lat, lon }) => set({ name, lat, lon }),
+      setLocation: ({ name, lat, lon }) => set({ name, lat, lon, loading: false, error: undefined }),
       resetError: () => set({ error: undefined }),
 
       getPreciseLocation: async () => {
-        set({ loading: true });
+        if (get().loading) return;
+        set({ loading: true, error: undefined });
         try {
           const place = await placeByCurrentLocation();
+          if (!get().loading) return;
           set({ loading: false, name: place.name, lat: place.latitude, lon: place.longitude });
         } catch (error) {
-          console.error('Loading location rejected.', error);
-          set({ loading: false, error: 'There was a problem figuring out where you are, :(.' });
+          if (__DEV__) console.info('Loading location rejected:', locationErrorKey(error));
+          if (get().loading) set({ loading: false, error: locationErrorKey(error) });
         }
       },
     }),

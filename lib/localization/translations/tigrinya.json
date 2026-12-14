@@ -218,7 +218,12 @@
       "edit": "Edit favourite places",
       "yourPlaces": "Your favourite places",
       "searchLocation": "Search location",
+      "useCurrentLocation": "ሕጂ ዘለኻዮ ቦታ ተጠቐም",
+      "currentLocation": "ናይ ሕጂ ቦታ",
+      "nearPlace": "ኣብ ጥቓ {{name}}",
       "locationError": {
+        "permission": "ፍቓድ ቦታ ተነጺጉ። GPS ንምጥቃም ፍቓድ ሃብ።",
+        "coverage": "ሕጂ ዘለኻዮ ቦታ ካብ ሽፋን ትንበያ ወጻኢ እዩ።",
         "message": "Not able to use your location to find the closest place."
       }
     },

@@ -3,7 +3,7 @@ import { StyleSheet, Text, View, ScrollView, TouchableOpacity, RefreshControl } 
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { DateTime } from "luxon";
 import { ActivityIndicator } from 'react-native';
-import { useRouter, useNavigation, Href, Redirect } from 'expo-router';
+import { useRouter, Href, Redirect } from 'expo-router';
 import { isUndefined } from 'lodash';
 import { useTranslation } from 'react-i18next';
 
@@ -27,7 +27,6 @@ import { useAlertsQuery } from '@/lib/hooks/alerts.hook';
 import { CAPAlert, alertInLocation } from '@/lib/alerts/providers/cap-alerts/alert';
 import { useOnboarding } from '@/lib/hooks/onboarding.hook';
 import { useOnboardingToggle } from '@/lib/hooks/use-onboarding-toggle';
-import { useFavourites } from '@/lib/hooks/favourites.hook';
 import { useBreakpoint } from '@/lib/hooks/breakpoint.hook';
 import { getDayParts } from '@/lib/forecast/day-parts';
 import { ThemeColors, Fonts, navRailWidth, Spacing, tempSize } from '@/lib/theme';
@@ -43,14 +42,12 @@ let hasShownStartPageThisLaunch = false;
 
 const MainScreen = () => {
   const { t } = useTranslation();
-  const navigation = useNavigation();
   const router = useRouter();
   const colors = useTheme();
   const styles = useMemo(() => makeStyles(colors), [colors]);
 
   const [onboardingLoading, hasOnboarded] = useOnboarding();
   const { alwaysShowOnboarding: alwaysShowStartPage } = useOnboardingToggle();
-  const [favouritesLoading, favourites] = useFavourites();
   const breakpoint = useBreakpoint();
   const isXL = breakpoint === 'xl';
 
@@ -60,7 +57,6 @@ const MainScreen = () => {
   const locationLoading = useLocationStore(s => s.loading);
   const locationError = useLocationStore(s => s.error);
   const getPreciseLocation = useLocationStore(s => s.getPreciseLocation);
-  const resetLocationError = useLocationStore(s => s.resetError);
   const { data: forecast, isLoading: loading, error: forecastErrorObj, refetch: refetchForecast, dataUpdatedAt: forecastUpdatedAt } = useForecastQuery(lat, lon);
   const forecastError = forecastErrorObj?.message;
   const { data: alerts = [], refetch: refetchAlerts } = useAlertsQuery();
@@ -114,19 +110,6 @@ const MainScreen = () => {
       getPreciseLocation();
     }
   }, []);
-
-  // If GPS/location resolution fails, send the user to their saved
-  // favourite places instead of the generic city list, when they have any.
-  // Waits until welcomeDecision has settled, and skips entirely when it's
-  // 'show', so this can't race a forced Welcome redirect for the same
-  // navigation.
-  useEffect(() => {
-    if (welcomeDecision !== 'skip') return;
-    if (locationError && !navigation.canGoBack() && !favouritesLoading) {
-      resetLocationError();
-      router.replace((favourites.length > 0 ? SCREENS.Favourites : SCREENS.NoLocation).toString() as Href);
-    }
-  }, [locationError, favouritesLoading, favourites, welcomeDecision]);
 
   // Store review prompt: only after a fresh forecast has loaded on this
   // screen, and never while a warning covers the user's location.
@@ -185,7 +168,7 @@ const MainScreen = () => {
       <StatusCard
         icon="map-marker-off-outline"
         title={t('location.notSet.title')}
-        text={t('location.notSet.text')}
+        text={locationError ? t(locationError) : t('location.notSet.text')}
         actionLabel={t('location.notSet.action')}
         onRetry={() => router.push(SCREENS.Search.toString() as Href)}
       />

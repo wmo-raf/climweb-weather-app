@@ -1,5 +1,5 @@
 import geonames from '../../assets/geonames.json'
-import { Location } from '@/lib/geo/location';
+import type { Location } from '@/lib/geo/location';
 
 export type Place = {
   name: string;
@@ -15,20 +15,27 @@ export function snapToPlace(location: Location): Place | undefined {
   if (!insideCountry(location)) {
     return;
   }
-  return closestPlace(location);
+  return findNearestPlace(location)?.place;
 }
 
-function closestPlace(location: Location): Place | undefined {
-  let closest: {distance: number, place: Place|undefined} = {distance: 9_000_000, place: undefined};
+export type NearestPlaceResult = {
+  place: Place;
+  distanceKm: number;
+};
 
-  for (const geoname of geonames) {
-    const distance = getDistance(location, {lat: geoname.latitude, long: geoname.longitude });
-    if (distance < closest.distance) {
-      closest = {distance: distance, place: geoname};
+// The caller controls coverage validation. This lookup supplies the GPS display label.
+export function findNearestPlace(
+  location: Location,
+  places: readonly Place[] = geonames,
+): NearestPlaceResult | undefined {
+  let closest: NearestPlaceResult | undefined;
+  for (const place of places) {
+    const distanceKm = getDistance(location, { lat: place.latitude, long: place.longitude });
+    if (Number.isFinite(distanceKm) && (!closest || distanceKm < closest.distanceKm)) {
+      closest = { place, distanceKm };
     }
   }
-
-  return closest.place
+  return closest;
 }
 
 function getDistance(point1: Location, point2: Location): number {
@@ -40,9 +47,8 @@ function getDistance(point1: Location, point2: Location): number {
   let dist =
     Math.sin(radlat1) * Math.sin(radlat2) +
     Math.cos(radlat1) * Math.cos(radlat2) * Math.cos(radtheta);
-  if (dist > 1) {
-    dist = 1;
-  }
+  if (point1.lat === point2.lat && point1.long === point2.long) return 0;
+  dist = Math.max(-1, Math.min(1, dist));
 
   dist = Math.acos(dist);
   dist = (dist * 180) / Math.PI;
