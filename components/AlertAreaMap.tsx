@@ -53,6 +53,11 @@ const BOUNDS_PADDING_RATIO = 0.35;
 // already span more than this are unaffected (never zoomed OUT past their
 // own padded extent).
 const MIN_SPAN_KM = 50;
+// Most pieces a self-crossing outline may be split into and still be drawn.
+// A slip in drawing (TMA's alert doubling back across its top edge) splits
+// into 2; a scrambled outline splits into dozens (41 for TMA's points in
+// random order), which would look like a real area but mean nothing.
+const MAX_REPAIR_PIECES = 3;
 const KM_PER_DEGREE_LAT = 111.32;
 
 // No base style — no vector basemap, no API key/account needed. The OSM
@@ -83,9 +88,10 @@ function isValidPolygon(feature: Feature<GeoJSONPolygon>): boolean {
 // Only well-formed features survive. Every vertex must first be a finite,
 // in-range coordinate (nothing can repair that). Then: a valid polygon is
 // used as is; otherwise it's split with turf.unkinkPolygon() and the
-// pieces are used if every one of them is valid (senders do draw broken
-// outlines by mistake, e.g. a TMA area whose edge doubles back across its
-// own top edge); otherwise the polygon is dropped. Each feature is checked
+// pieces are used if there are at most MAX_REPAIR_PIECES and every one of
+// them is valid (senders do draw broken outlines by mistake, e.g. a TMA
+// area whose edge doubles back across its own top edge); otherwise the
+// polygon is dropped. Each feature is checked
 // in isolation and defensively try/caught, since malformed external XML
 // data could hand turf something it doesn't expect at all.
 function getValidFeatures(polygon: Feature<GeoJSONPolygon>[] | undefined): Feature<GeoJSONPolygon>[] {
@@ -107,7 +113,7 @@ function getValidFeatures(polygon: Feature<GeoJSONPolygon>[] | undefined): Featu
       }
 
       const pieces = unkinkPolygon(feature).features;
-      if (pieces.length > 0 && pieces.every(isValidPolygon)) {
+      if (pieces.length > 0 && pieces.length <= MAX_REPAIR_PIECES && pieces.every(isValidPolygon)) {
         valid.push(...pieces);
       }
     } catch {
