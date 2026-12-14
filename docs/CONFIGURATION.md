@@ -619,7 +619,7 @@ The screens, components, and Redux store do not need to change regardless of whi
 
 The alert detail card ([components/AlertAreaMap.tsx](../components/AlertAreaMap.tsx)) shows a small inset map of the alert's CAP polygon, so "is this near me" is visible at a glance instead of requiring reading place names. It's built on [MapLibre](https://maplibre.org/) (`@maplibre/maplibre-react-native`) rendering OpenStreetMap-compatible raster tiles — no base vector style, no Google/Apple/Mapbox account or API key required for the map itself. `AlertAreaMap.web.tsx` renders nothing on web (Metro's platform-extension resolution picks it automatically for web builds) since MapLibre's native SDK has no web implementation.
 
-If a given alert has no polygon, or the polygon fails validation (not closed, self-intersecting, non-finite coordinates, etc.), the map is silently omitted — never shown broken or misleading.
+A polygon that fails validation (not closed, self-intersecting, etc.) is split into simple pieces with turf's `unkinkPolygon`, and the pieces are drawn if all of them are valid, so a sender's slip in drawing the outline doesn't hide the map. Otherwise the polygon is dropped, as is one with non-finite or out-of-range coordinates. If an alert has no polygon left, the map is silently omitted — never shown broken or misleading.
 
 Note this is a native module (not part of Expo Go) — it requires a custom dev client / prebuild, which this project already uses (`expo-dev-client`). A native rebuild (`expo prebuild --clean` or a new EAS/dev-client build) is needed after pulling in this dependency; a JS-only reload won't pick it up.
 
@@ -632,6 +632,30 @@ EXPO_PUBLIC_OSM_TILE_URL='https://tile.openstreetmap.org/{z}/{x}/{y}.png'
 ```
 
 The default points at OpenStreetMap's public tile server, which is fine for development but not for production traffic — OSM's [tile usage policy](https://operations.osmfoundation.org/policies/tiles/) asks that apps with meaningful traffic not hit their servers directly. **For production, point this at your own deployment's OSM tile server** (e.g. a self-hosted `tileserver-gl`/`OpenMapTiles` instance) — any standard `{z}/{x}/{y}` XYZ raster endpoint works, no code changes needed, just set the env var for that build. Attribution ("Map data © OpenStreetMap contributors") is required regardless of which OSM-based tile source is used, and is already shown under the map.
+
+For example, MET Norway's [tileserver-gl](https://github.com/maptiler/tileserver-gl) instance serves its styles as raster tiles too. Its data comes from OpenMapTiles, so it also needs that credit (see [Map attribution](#map-attribution)):
+
+```env
+EXPO_PUBLIC_OSM_TILE_URL='https://osmfliser.met.no/styles/basic-preview/{z}/{x}/{y}.png'
+EXPO_PUBLIC_MAP_ATTRIBUTION='© OpenMapTiles'
+```
+
+#### Using a vector style instead
+
+To use a vector basemap, set a MapLibre `style.json` URL. It replaces the raster tiles; the alert polygon is still drawn on top. For example, from MET Norway's server:
+
+```env
+EXPO_PUBLIC_MAP_STYLE_URL='https://osmfliser.met.no/styles/basic-preview/style.json'
+EXPO_PUBLIC_MAP_ATTRIBUTION='© OpenMapTiles'
+```
+
+- Other styles on that server: `basic-without-adminlines` (no subnational boundaries), `basic-worldbank` (World Bank country borders) and `grayscale`. See https://osmfliser.met.no/.
+- The server is in Norway, so expect a second or two before tiles first load. The share card waits for the map to finish loading before taking its picture.
+- The app's native map needs no CORS setup. CORS only applies to browsers, and the map isn't shown on web.
+
+#### Map attribution
+
+"© OpenStreetMap contributors" is always shown under the map. If the tiles or style need another credit, set it in `EXPO_PUBLIC_MAP_ATTRIBUTION`; it's shown first, e.g. "© OpenMapTiles · © OpenStreetMap contributors". It applies to both the raster tiles and a style. OpenMapTiles-based sources, such as MET Norway's, need "© OpenMapTiles".
 
 ---
 

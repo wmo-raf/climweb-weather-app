@@ -39,6 +39,13 @@ if (__DEV__ && (process.env.EXPO_PUBLIC_SHOW_TODAY_HOURLY_SUMMARY || process.env
 // not for production traffic (see OSM's tile usage policy) — deployments
 // should point this at their own OSM tile server instead.
 export const OSM_TILE_URL = process.env.EXPO_PUBLIC_OSM_TILE_URL ?? 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
+// MapLibre style.json URL for the same map (a vector basemap, e.g. from a
+// tileserver-gl instance). When set it replaces the raster tiles above.
+export const MAP_STYLE_URL = process.env.EXPO_PUBLIC_MAP_STYLE_URL || undefined;
+// Extra attribution the map's data needs on top of OpenStreetMap's, e.g.
+// "© OpenMapTiles" for OpenMapTiles-based tiles or styles such as MET
+// Norway's. Shown with either the raster tiles or a style.
+export const MAP_ATTRIBUTION = process.env.EXPO_PUBLIC_MAP_ATTRIBUTION || undefined;
 
 // In-app store review prompt (lib/review). The OS decides whether the prompt
 // actually appears; these only control when the app asks. All optional.

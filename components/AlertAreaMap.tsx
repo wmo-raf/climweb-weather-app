@@ -12,11 +12,11 @@ import {
   type StyleSpecification,
 } from '@maplibre/maplibre-react-native';
 import type { Feature, FeatureCollection, Polygon as GeoJSONPolygon } from 'geojson';
-import { booleanValid, kinks } from '@turf/turf';
+import { booleanValid, kinks, unkinkPolygon } from '@turf/turf';
 import { useTranslation } from 'react-i18next';
 
 import { useLocationStore } from '@/lib/store/location.store';
-import { OSM_TILE_URL } from '@/config';
+import { MAP_ATTRIBUTION, MAP_STYLE_URL, OSM_TILE_URL } from '@/config';
 import { ThemeColors, Fonts, Radius, Spacing } from '@/lib/theme';
 import { useTheme } from '@/lib/hooks/use-theme';
 
@@ -58,6 +58,8 @@ const KM_PER_DEGREE_LAT = 111.32;
 // No base style — no vector basemap, no API key/account needed. The OSM
 // raster tiles and the alert polygon are both added declaratively as
 // children below instead of being baked into a remote style.json.
+// With EXPO_PUBLIC_MAP_STYLE_URL set, a remote vector style replaces the
+// blank style and the raster tiles; the alert polygon still goes on top.
 const BLANK_STYLE: StyleSpecification = { version: 8, sources: {}, layers: [] };
 
 function isFiniteLatLng(longitude: number, latitude: number): boolean {
@@ -68,15 +70,24 @@ function isFiniteLatLng(longitude: number, latitude: number): boolean {
   );
 }
 
-// Only well-formed features survive. In order: every vertex must be a
-// finite, in-range coordinate; turf.booleanValid() catches structurally
-// degenerate rings (too few points, not closed, a vertex touching a
-// non-adjacent edge); turf.kinks() separately catches self-intersecting/
-// "bowtie" rings, which booleanValid does NOT reliably detect on its own
+// A polygon is usable when turf.booleanValid() accepts it (catches
+// structurally degenerate rings: too few points, not closed, a vertex
+// touching a non-adjacent edge) AND turf.kinks() finds no self-
+// intersections, which booleanValid does NOT reliably detect on its own
 // (verified: a classic bowtie polygon passes booleanValid since the
-// crossing point isn't a vertex). Each feature is checked in isolation and
-// defensively try/caught, since malformed external XML data could hand
-// turf something it doesn't expect at all.
+// crossing point isn't a vertex).
+function isValidPolygon(feature: Feature<GeoJSONPolygon>): boolean {
+  return booleanValid(feature) && kinks(feature).features.length === 0;
+}
+
+// Only well-formed features survive. Every vertex must first be a finite,
+// in-range coordinate (nothing can repair that). Then: a valid polygon is
+// used as is; otherwise it's split with turf.unkinkPolygon() and the
+// pieces are used if every one of them is valid (senders do draw broken
+// outlines by mistake, e.g. a TMA area whose edge doubles back across its
+// own top edge); otherwise the polygon is dropped. Each feature is checked
+// in isolation and defensively try/caught, since malformed external XML
+// data could hand turf something it doesn't expect at all.
 function getValidFeatures(polygon: Feature<GeoJSONPolygon>[] | undefined): Feature<GeoJSONPolygon>[] {
   if (!polygon || polygon.length === 0) return [];
 
@@ -90,11 +101,15 @@ function getValidFeatures(polygon: Feature<GeoJSONPolygon>[] | undefined): Featu
 
       if (!hasOnlyFiniteCoords) continue;
 
-      if (!booleanValid(feature)) continue;
+      if (isValidPolygon(feature)) {
+        valid.push(feature);
+        continue;
+      }
 
-      if (kinks(feature).features.length > 0) continue;
-
-      valid.push(feature);
+      const pieces = unkinkPolygon(feature).features;
+      if (pieces.length > 0 && pieces.every(isValidPolygon)) {
+        valid.push(...pieces);
+      }
     } catch {
       continue;
     }
@@ -163,7 +178,8 @@ function hexToRgba(hex: string, alpha: number): string {
 // Renders OpenStreetMap-compatible raster tiles (URL configurable via
 // EXPO_PUBLIC_OSM_TILE_URL — defaults to the public OSM server for
 // development; production deployments should point this at their own OSM
-// tile server) via MapLibre, not a Google/Apple/Mapbox-hosted basemap.
+// tile server) via MapLibre, not a Google/Apple/Mapbox-hosted basemap, or
+// a vector style from EXPO_PUBLIC_MAP_STYLE_URL instead.
 function AlertAreaMap({ polygon, color, showUserLocation = true, onMapLoaded }: AlertAreaMapProps): JSX.Element | null {
   const { t } = useTranslation();
   const colors = useTheme();
@@ -202,7 +218,7 @@ function AlertAreaMap({ polygon, color, showUserLocation = true, onMapLoaded }: 
       <View style={styles.mapWrapper}>
         <MapLibreMap
           style={styles.map}
-          mapStyle={BLANK_STYLE}
+          mapStyle={MAP_STYLE_URL ?? BLANK_STYLE}
           dragPan={true}
           touchZoom={true}
           doubleTapZoom={true}
@@ -217,9 +233,11 @@ function AlertAreaMap({ polygon, color, showUserLocation = true, onMapLoaded }: 
         >
           <Camera initialViewState={{ bounds, padding: { top: 16, left: 16, right: 16, bottom: 16 } }} />
 
-          <RasterSource id="osmTiles" tiles={[OSM_TILE_URL]} tileSize={256} minzoom={0} maxzoom={19}>
-            <Layer id="osmTilesLayer" type="raster" />
-          </RasterSource>
+          {!MAP_STYLE_URL && (
+            <RasterSource id="osmTiles" tiles={[OSM_TILE_URL]} tileSize={256} minzoom={0} maxzoom={19}>
+              <Layer id="osmTilesLayer" type="raster" />
+            </RasterSource>
+          )}
 
           <GeoJSONSource id="alertArea" data={featureCollection}>
             <Layer id="alertAreaFill" type="fill" paint={{ 'fill-color': hexToRgba(color, 0.25) }} />
@@ -233,7 +251,9 @@ function AlertAreaMap({ polygon, color, showUserLocation = true, onMapLoaded }: 
           )}
         </MapLibreMap>
       </View>
-      <Text style={styles.attribution}>{t('alert.map.attribution')}</Text>
+      <Text style={styles.attribution}>
+        {MAP_ATTRIBUTION ? `${MAP_ATTRIBUTION} · ${t('alert.map.attribution')}` : t('alert.map.attribution')}
+      </Text>
     </View>
   );
 }
