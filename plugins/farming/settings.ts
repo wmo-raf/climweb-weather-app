@@ -1,48 +1,79 @@
-import { finiteNumber } from '@/config/parse';
+import configFile from './config.json';
+import { FALLBACK_API_URL, PRIMARY_API_URL } from '@/config';
 
-// For farming plugin settings. The defaults are TMA's (Tanzania), and the
-// soil thresholds are placeholders until TMA's agromet team sets them;
-// another deployment enabling this plugin should override them in its .env.
+// For farming plugin settings. What the page shows and how it words it come
+// from config.json in this folder, which a deployment (an app flavour built
+// from the templates) replaces with its own; the data source and Read more
+// links from the .env. The bundled config.json and link defaults are TMA's
+// (Tanzania).
 
-// Soil temperature and moisture (soil/). Comes from Open-Meteo until the
-// main forecast feed carries soil data; a new source is a new
-// SoilDataSource implementation plus this one value.
-export const SOIL_PROVIDER = process.env.EXPO_PUBLIC_SOIL_PROVIDER ?? 'open-meteo';
-export const OPEN_METEO_API_URL = process.env.EXPO_PUBLIC_OPEN_METEO_API_URL ?? 'https://api.open-meteo.com/v1/forecast';
-// Only needed on Open-Meteo's commercial plan, together with its customer-
-// API URL above. Leave unset on the free (non-commercial) API.
-export const OPEN_METEO_API_KEY = process.env.EXPO_PUBLIC_OPEN_METEO_API_KEY || undefined;
-// Hourly variables to request. 6 cm and 3-9 cm sit around sowing depth;
-// the 0 cm "soil" temperature is the bare surface, which runs far hotter.
-export const OPEN_METEO_SOIL_TEMPERATURE_VAR = process.env.EXPO_PUBLIC_OPEN_METEO_SOIL_TEMPERATURE_VAR ?? 'soil_temperature_6cm';
-export const OPEN_METEO_SOIL_MOISTURE_VAR = process.env.EXPO_PUBLIC_OPEN_METEO_SOIL_MOISTURE_VAR ?? 'soil_moisture_3_to_9cm';
+// Weekly soil, rain and humidity figures (agromet/). By default they come
+// from the app's forecast API (EXPO_PUBLIC_PRIMARY_API_URL, then
+// EXPO_PUBLIC_FALLBACK_API_URL), read as a MET Norway-style
+// (Locationforecast) response whose instant details carry the soil
+// variables config.json names, as TMA's WRF feed does.
+//
+// A deployment whose soil data lives elsewhere sets EXPO_PUBLIC_AGROMET_API_URL
+// (and optionally EXPO_PUBLIC_AGROMET_FALLBACK_API_URL); one whose response
+// is shaped differently adds an AgrometDataSource (agromet/) and names it in
+// EXPO_PUBLIC_AGROMET_PROVIDER. EXPO_PUBLIC_SOIL_PROVIDER is the older name,
+// still read.
+export const AGROMET_PROVIDER = process.env.EXPO_PUBLIC_AGROMET_PROVIDER ?? process.env.EXPO_PUBLIC_SOIL_PROVIDER ?? 'yr';
+const OWN_AGROMET_API_URL = process.env.EXPO_PUBLIC_AGROMET_API_URL || undefined;
+export const AGROMET_API_URL = OWN_AGROMET_API_URL ?? PRIMARY_API_URL;
+// The forecast's fallback goes with the forecast API; an own agromet API has
+// only the fallback set for it.
+export const AGROMET_FALLBACK_API_URL = OWN_AGROMET_API_URL
+  ? process.env.EXPO_PUBLIC_AGROMET_FALLBACK_API_URL ?? ''
+  : FALLBACK_API_URL ?? '';
 
-// Water in the soil, in m³/m³ (volumetric water content): below `dryBelow`
-// is dry, from `tooWetFrom` up is too wet, in between is good. `scaleMax` is
-// the right-hand end of the bar. Each band's text is an i18n key.
-export const SOIL_MOISTURE_BANDS = {
-  dryBelow: finiteNumber(process.env.EXPO_PUBLIC_SOIL_MOISTURE_DRY_BELOW, 0.15),
-  tooWetFrom: finiteNumber(process.env.EXPO_PUBLIC_SOIL_MOISTURE_TOO_WET_FROM, 0.35),
-  scaleMax: 0.5,
-  keys: {
-    dry: { zone: 'farming.moisture.zones.dry', headline: 'farming.moisture.dry.headline', advice: 'farming.moisture.dry.advice' },
-    good: { zone: 'farming.moisture.zones.good', headline: 'farming.moisture.good.headline', advice: 'farming.moisture.good.advice' },
-    tooWet: { zone: 'farming.moisture.zones.tooWet', headline: 'farming.moisture.tooWet.headline', advice: 'farming.moisture.tooWet.advice' },
-  },
-};
-// Soil temperature, in °C: below `coldBelow` is too cold, below `coolBelow`
-// is cool, from `hotFrom` up is too hot, in between is warm enough.
-export const SOIL_TEMPERATURE_BANDS = {
-  coldBelow: finiteNumber(process.env.EXPO_PUBLIC_SOIL_TEMPERATURE_COLD_BELOW, 12),
-  coolBelow: finiteNumber(process.env.EXPO_PUBLIC_SOIL_TEMPERATURE_COOL_BELOW, 20),
-  hotFrom: finiteNumber(process.env.EXPO_PUBLIC_SOIL_TEMPERATURE_HOT_FROM, 40),
-  keys: {
-    cold: { words: 'farming.temperature.cold.words', advice: 'farming.temperature.cold.advice' },
-    cool: { words: 'farming.temperature.cool.words', advice: 'farming.temperature.cool.advice' },
-    warm: { words: 'farming.temperature.warm.words', advice: 'farming.temperature.warm.advice' },
-    hot: { words: 'farming.temperature.hot.words', advice: 'farming.temperature.hot.advice' },
-  },
-};
 // "Read more" links.
 export const SEASONAL_FORECAST_URL = process.env.EXPO_PUBLIC_SEASONAL_FORECAST_URL ?? 'https://www.meteo.go.tz/publications/seasonal-weather-forecast';
 export const AGROMET_BULLETINS_URL = process.env.EXPO_PUBLIC_AGROMET_BULLETINS_URL ?? 'https://www.meteo.go.tz/publications/agrometeorological-bulletins';
+
+// One soil moisture band, in percent. `min` is inclusive and `max`
+// exclusive, except that the top band also takes its `max` (100% is
+// Saturated) — for TMA to confirm. `key` names the band's strings under
+// farming.moisture.bands / .observation.
+export type MoistureBand = { min: number; max: number; key: string };
+
+export type FarmingConfig = {
+  soilMoisture: {
+    // Instant variable in the forecast response.
+    variable: string;
+    // value × percentFactor = the percent the bands use. 1 for a source that
+    // sends percent (TMA); 100 for one that sends m³/m³.
+    percentFactor: number;
+    // Language code whose band name shows under the headline in every other
+    // language ("45% · Unyevunyevu Wastani"); null shows the percentage only.
+    secondLanguage: string | null;
+    // Lowest first, covering 0–100 without gaps.
+    bands: MoistureBand[];
+  };
+  soilTemperature: {
+    // Depths shown, top first. `variable` is the source's layer for the
+    // depth, `layer` that layer's true range (for reference), and `label`
+    // what the row says ("{label} deep"), so it can show the true range.
+    depths: { depthCm: number; variable: string; layer: string; label: string }[];
+    // Under this spread (°C) across depths, "Similar at all depths".
+    similarWithinC: number;
+  };
+  rain: {
+    // A week total under this (mm) is "Little or no rain expected".
+    littleOrNoneBelowMm: number;
+    // A day needs this much (mm) to be named among the wettest.
+    wetDayFromMm: number;
+    // The second-wettest day is named too when it has at least this share
+    // of the wettest day's rain.
+    secondDayShare: number;
+  };
+  // Weekly mean relative humidity (%): below dryBelow is Dry, from humidFrom
+  // up is Humid, in between Comfortable.
+  humidity: { dryBelow: number; humidFrom: number };
+  // A weekly average needs at least this share of the week's forecast steps
+  // to have a value; otherwise it's missing and its card or row hides.
+  minHourlyCoverage: number;
+};
+
+// Typed against the file: a config.json missing a value fails the type-check.
+export const FARMING_CONFIG: FarmingConfig = configFile;

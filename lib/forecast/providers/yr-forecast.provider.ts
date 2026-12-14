@@ -51,12 +51,12 @@ export function parseYrForecast(raw: YrForecast, layout: ForecastLayout = "steps
 // either layout; only `steps` differs.
 function parseDayRecord(dayIso: string, rawSteps: YrForecastTimestep[], units: SourceUnits, layout: ForecastLayout, periods: SixHourPeriod[]): ForecastDayRecord {
   const temperatures = rawSteps
-    .map(s => s.data.instant.details.air_temperature)
+    .map(s => s.data.instant?.details.air_temperature)
     .filter((t): t is number => t !== undefined)
     .map(t => toCelsius(t, units.air_temperature));
 
   const windSpeeds = rawSteps
-    .map(s => s.data.instant.details.wind_speed)
+    .map(s => s.data.instant?.details.wind_speed)
     .filter((w): w is number => w !== undefined)
     .map(w => toMetresPerSecond(w, units.wind_speed));
 
@@ -92,10 +92,10 @@ function blocksOf(step: YrForecastTimestep): Block[] {
 }
 
 function parseStepRecord(step: YrForecastTimestep, units: SourceUnits): ForecastStepRecord {
-  const temperature = step.data.instant.details.air_temperature;
-  const windSpeed = step.data.instant.details.wind_speed;
-  const windDirection = step.data.instant.details.wind_from_direction;
-  const windGust = step.data.instant.details.wind_speed_of_gust;
+  const temperature = step.data.instant?.details.air_temperature;
+  const windSpeed = step.data.instant?.details.wind_speed;
+  const windDirection = step.data.instant?.details.wind_from_direction;
+  const windGust = step.data.instant?.details.wind_speed_of_gust;
   // Symbol and rain come from the shortest block the step has, and the step
   // records its length, so a 6-hour amount on a 3-hourly step isn't taken
   // for 3 hours of rain.

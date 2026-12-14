@@ -5,7 +5,7 @@ export default definePlugin({
   info: {
     name: 'For farming',
     version: '1.0.0',
-    description: 'Water in the soil, soil temperature, sun times and agromet links for farmers.',
+    description: 'Weekly soil moisture, soil temperature, rain and humidity, sun times and agromet links for farmers.',
     author: 'WMO RAF',
     author_url: 'https://github.com/wmo-raf',
     url: 'https://github.com/wmo-raf/climweb-weather-app',

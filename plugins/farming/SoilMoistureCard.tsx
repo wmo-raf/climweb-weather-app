@@ -3,62 +3,81 @@ import { StyleSheet, View } from 'react-native';
 import { Icon, Text } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
 
-import { soilMoistureWords } from './soil/plain-language';
+import { soilMoistureBand } from './observations';
+import { FARMING_CONFIG } from './settings';
 import { ThemeColors, Fonts, Radius, shadow, Spacing } from '@/lib/theme';
 import { useTheme } from '@/lib/hooks/use-theme';
 
 type SoilMoistureCardProps = {
-  // m³/m³; the card is left out when there's no value.
-  moisture?: number;
+  // Weekly average, in percent; the card is left out when there's none.
+  percent?: number;
 };
 
-// "Water in the soil": headline, a Dry / Good / Too wet bar with the
-// current value filled in, and one line of advice — all from
-// soilMoistureWords, so they can't disagree.
-function SoilMoistureCard({ moisture }: SoilMoistureCardProps): JSX.Element | null {
-  const { t } = useTranslation();
+// Brown (extreme dry) to blue (saturated): theme tokens soilMoisture1..10.
+const SEGMENT_TOKENS = Array.from({ length: 10 }, (_, i) => `soilMoisture${i + 1}` as keyof ThemeColors);
+
+// "Soil moisture · weekly average": the band name as the headline, the value
+// (and the band in config.json's second language) under it, a ten-segment
+// scale with a marker at the value, and one observation line. All from
+// soilMoistureBand, so they can't disagree.
+function SoilMoistureCard({ percent }: SoilMoistureCardProps): JSX.Element | null {
+  const { t, i18n } = useTranslation();
   const colors = useTheme();
   const styles = useMemo(() => makeStyles(colors), [colors]);
 
-  if (moisture === undefined) return null;
+  if (percent === undefined) return null;
 
-  const words = soilMoistureWords(moisture);
-  const label = t('farming.moisture.label');
-  const zones = [
-    { key: 'dry', width: words.zoneStarts.good, label: t('farming.moisture.zones.dry') },
-    { key: 'good', width: words.zoneStarts.tooWet - words.zoneStarts.good, label: t('farming.moisture.zones.good') },
-    { key: 'tooWet', width: 1 - words.zoneStarts.tooWet, label: t('farming.moisture.zones.tooWet') },
-  ];
+  const { band, position, percent: clamped } = soilMoistureBand(percent);
+  const bands = FARMING_CONFIG.soilMoisture.bands;
+  const value = Math.round(clamped);
+  const bandKey = `farming.moisture.bands.${band.key}`;
+  const bandName = t(bandKey);
+
+  // In English: "45% · Unyevunyevu Wastani"; in the second language itself,
+  // the headline is already in it, so just "45%".
+  const second = FARMING_CONFIG.soilMoisture.secondLanguage;
+  const secondName = second && i18n?.language !== second && i18n?.getFixedT ? i18n.getFixedT(second)(bandKey) : undefined;
+  const valueText = t('farming.moisture.value', { value });
+  const subline = secondName ? `${valueText} · ${secondName}` : valueText;
 
   return (
     <View
       style={styles.card}
       accessible={true}
-      accessibilityLabel={`${label}: ${t(words.zone)}, ${t(words.headline)}. ${t(words.advice)}`}
+      accessibilityLabel={`${t('farming.moisture.spoken', { value, band: bandName })}. ${t(`farming.moisture.observation.${band.key}`)}`}
       testID="soil-moisture-card"
     >
       <View style={styles.labelRow}>
         <Icon source="water" size={24} color={colors.primary} />
-        <Text style={styles.label}>{label}</Text>
+        <Text style={styles.label}>{t('farming.moisture.label')}</Text>
       </View>
-      <Text style={styles.headline}>{t(words.headline)}</Text>
+      <Text style={styles.headline}>{bandName}</Text>
+      <Text style={styles.subline}>{subline}</Text>
 
-      <View style={styles.track}>
-        {zones.map(zone => <View key={zone.key} style={[styles.zone, { flex: zone.width }]} />)}
-        <View style={[styles.fill, { width: `${words.position * 100}%` }]} />
-      </View>
-      <View style={styles.zoneLabels}>
-        {zones.map(zone => (
-          <Text key={zone.key} style={[styles.zoneLabel, { flex: zone.width }, zone.key === words.band && styles.zoneLabelActive]}>
-            {zone.label}
-          </Text>
-        ))}
+      <View style={styles.scale}>
+        <View style={styles.markerRow}>
+          <View style={[styles.marker, { left: `${position * 100}%` }]} testID="soil-moisture-marker">
+            <Icon source="menu-down" size={28} color={colors.textStrong} />
+          </View>
+        </View>
+        <View style={styles.track}>
+          {bands.map((b, i) => (
+            <View key={b.key} style={[styles.segment, { backgroundColor: colors[SEGMENT_TOKENS[Math.min(i, SEGMENT_TOKENS.length - 1)]] }]} />
+          ))}
+        </View>
+        <View style={styles.scaleLabels}>
+          <Text style={[styles.scaleLabel, styles.scaleStart]}>{t('farming.moisture.scale.dry')}</Text>
+          <Text style={[styles.scaleLabel, styles.scaleMiddle]}>{t('farming.moisture.scale.middle')}</Text>
+          <Text style={[styles.scaleLabel, styles.scaleEnd]}>{t('farming.moisture.scale.wet')}</Text>
+        </View>
       </View>
 
-      <Text style={styles.advice}>{t(words.advice)}</Text>
+      <Text style={styles.observation}>{t(`farming.moisture.observation.${band.key}`)}</Text>
     </View>
   );
 }
+
+const MARKER_SIZE = 28;
 
 const makeStyles = (colors: ThemeColors) => StyleSheet.create({
   // Highlighted like Today's current-conditions card.
@@ -82,46 +101,59 @@ const makeStyles = (colors: ThemeColors) => StyleSheet.create({
     color: colors.textStrong,
   },
   headline: {
-    fontSize: 24,
+    fontSize: 28,
     fontFamily: Fonts.sans.bold,
     color: colors.textStrong,
     marginTop: Spacing.md,
   },
+  subline: {
+    fontSize: 18,
+    fontFamily: Fonts.sans.medium,
+    color: colors.text,
+    marginTop: Spacing.xs,
+  },
+  scale: {
+    marginTop: Spacing.md,
+  },
+  // The marker hangs over the bar from here, centred on the value.
+  markerRow: {
+    height: MARKER_SIZE - 8,
+  },
+  marker: {
+    position: 'absolute',
+    top: -8,
+    width: MARKER_SIZE,
+    marginLeft: -MARKER_SIZE / 2,
+    alignItems: 'center',
+  },
   track: {
     flexDirection: 'row',
     gap: 2,
-    height: 14,
-    marginTop: Spacing.lg,
+    height: 16,
+    padding: 1,
+    borderWidth: 1,
+    borderColor: colors.border,
     borderRadius: Radius.small,
     overflow: 'hidden',
   },
-  zone: {
-    backgroundColor: colors.bgMuted,
+  segment: {
+    flex: 1,
   },
-  fill: {
-    position: 'absolute',
-    left: 0,
-    top: 0,
-    bottom: 0,
-    backgroundColor: colors.primary,
-    borderRadius: Radius.small,
-  },
-  zoneLabels: {
+  scaleLabels: {
     flexDirection: 'row',
-    gap: 2,
+    gap: Spacing.sm,
     marginTop: Spacing.sm,
   },
-  zoneLabel: {
+  scaleLabel: {
+    flex: 1,
     fontSize: 14,
     fontFamily: Fonts.sans.regular,
     color: colors.text,
-    textAlign: 'center',
   },
-  zoneLabelActive: {
-    fontFamily: Fonts.sans.bold,
-    color: colors.textStrong,
-  },
-  advice: {
+  scaleStart: { textAlign: 'left' },
+  scaleMiddle: { textAlign: 'center' },
+  scaleEnd: { textAlign: 'right' },
+  observation: {
     fontSize: 16,
     fontFamily: Fonts.sans.regular,
     color: colors.text,

@@ -81,7 +81,7 @@ describe("parseYrForecast units", () => {
       precipitation_amount: "in",
     };
     for (const step of copy.properties.timeseries) {
-      const d = step.data.instant.details;
+      const d = step.data.instant!.details;
       if (d.air_temperature !== undefined) d.air_temperature = d.air_temperature * 9 / 5 + 32;
       if (d.wind_speed !== undefined) d.wind_speed = d.wind_speed / 0.514444;
       for (const period of [step.data.next_1_hours, step.data.next_6_hours]) {
