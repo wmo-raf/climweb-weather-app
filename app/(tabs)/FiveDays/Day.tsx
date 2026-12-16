@@ -13,6 +13,7 @@ import StatusCard from '@/components/StatusCard';
 
 import { forecastSeries, stepsForDay } from '@/lib/forecast/day-detail';
 import { WEEKDAY_LABEL_KEYS } from '@/lib/forecast/day-parts';
+import { useLocationName } from '@/lib/hooks/location-name.hook';
 import { useLocationStore } from '@/lib/store/location.store';
 import { useForecastQuery } from '@/lib/hooks/current-forecast.hook';
 import { useBreakpoint } from '@/lib/hooks/breakpoint.hook';
@@ -35,7 +36,7 @@ function DayScreen(): JSX.Element {
   const styles = useMemo(() => makeStyles(colors), [colors]);
   const isXL = useBreakpoint() === 'xl';
 
-  const place = useLocationStore(s => s.name);
+  const place = useLocationName();
   const lat = useLocationStore(s => s.lat);
   const lon = useLocationStore(s => s.lon);
   const { data: forecast, error, isLoading, refetch } = useForecastQuery(lat, lon);

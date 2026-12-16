@@ -9,6 +9,7 @@ import HourlyTable from '@/components/HourlyTable';
 import Alerts from '@/components/Alerts';
 
 import { SCREENS } from '@/lib/layout/constants';
+import { useLocationName } from '@/lib/hooks/location-name.hook';
 import { useLocationStore } from '@/lib/store/location.store';
 import { useForecastQuery } from '@/lib/hooks/current-forecast.hook';
 import { ForecastDayRecord } from '@/lib/forecast/types';
@@ -26,7 +27,7 @@ function HourlyScreen(): JSX.Element {
   const colors = useTheme();
   const styles = useMemo(() => makeStyles(colors), [colors]);
   const isXL = useBreakpoint() === 'xl';
-  const store_location_name = useLocationStore(s => s.name);
+  const store_location_name = useLocationName();
   const lat = useLocationStore(s => s.lat);
   const lon = useLocationStore(s => s.lon);
   const { data: forecast } = useForecastQuery(lat, lon);

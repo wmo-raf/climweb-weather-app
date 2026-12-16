@@ -7,13 +7,14 @@ import { Search } from '@/components/Search';
 import Alerts from '@/components/Alerts';
 import AppBar from '@/components/AppBar';
 
+import { useLocationName } from '@/lib/hooks/location-name.hook';
 import { useLocationStore } from '@/lib/store/location.store';
 import { Place } from '@/lib/geo/places';
 import { ThemeColors, Spacing } from '@/lib/theme';
 import { useTheme } from '@/lib/hooks/use-theme';
 
 const SearchScreen = () => {
-  const name = useLocationStore(s => s.name);
+  const name = useLocationName();
   const lat = useLocationStore(s => s.lat);
   const lon = useLocationStore(s => s.lon);
   const setLocation = useLocationStore(s => s.setLocation);
@@ -33,7 +34,7 @@ const SearchScreen = () => {
             location={name}
             setLocation={
               (place: Place) => {
-                setLocation({ name: place.name, lat: place.latitude, lon: place.longitude });
+                setLocation({ name: place.name, lat: place.latitude, lon: place.longitude, label: place.label ?? { kind: 'place', name: place.name, names: place.names } });
                 router.replace('/');
               }
             }
