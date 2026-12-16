@@ -21,6 +21,7 @@ import SunTimesCard from '@/components/SunTimesCard';
 import { SPARSE_FORECAST } from '@/config';
 import { dayHref } from '@/lib/layout/open-day';
 import { SCREENS } from '@/lib/layout/constants';
+import { useLocationName } from '@/lib/hooks/location-name.hook';
 import { useLocationStore } from '@/lib/store/location.store';
 import { useForecastQuery } from '@/lib/hooks/current-forecast.hook';
 import { useAlertsQuery } from '@/lib/hooks/alerts.hook';
@@ -51,7 +52,7 @@ const MainScreen = () => {
   const breakpoint = useBreakpoint();
   const isXL = breakpoint === 'xl';
 
-  const location = useLocationStore(s => s.name);
+  const location = useLocationName();
   const lat = useLocationStore(s => s.lat);
   const lon = useLocationStore(s => s.lon);
   const locationLoading = useLocationStore(s => s.loading);

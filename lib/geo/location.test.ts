@@ -33,7 +33,7 @@ beforeEach(() => {
   permission.mockResolvedValue({ status: 'granted' });
   position.mockResolvedValue({ coords: { latitude: 9.02, longitude: 38 } });
   process.env.EXPO_PUBLIC_APP_COUNTRY_BBOX = '33,3,48,15';
-  useLocationStore.setState({ name: '', lat: undefined, lon: undefined, loading: false, error: undefined });
+  useLocationStore.setState({ name: '', lat: undefined, lon: undefined, label: undefined, loading: false, error: undefined });
 });
 
 test('denial does not query coordinates', async () => {
@@ -47,7 +47,7 @@ test('rejects an out-of-coverage position', async () => {
 });
 test('persists the actual GPS point, including across rehydration', async () => {
   await useLocationStore.getState().getPreciseLocation();
-  const expected = { name: 'Near Town', lat: 9.02, lon: 38 };
+  const expected = { name: 'Near Town', lat: 9.02, lon: 38, label: { kind: 'near', name: 'Town' } };
   expect(useLocationStore.getState()).toMatchObject(expected);
   const persisted = await useLocationStore.persist.getOptions().storage!.getItem('location-store');
   expect(persisted?.state).toEqual(expected);
@@ -84,6 +84,6 @@ test('missing or invalid coverage retains the selected location', async () => {
 test('nearby indexed place supplies only the name, including within the first threshold', async () => {
   position.mockResolvedValue({ coords: { latitude: 9.000123, longitude: 38.000456 } });
   await expect(placeByCurrentLocation()).resolves.toEqual({
-    name: 'Town', latitude: 9.000123, longitude: 38.000456,
+    name: 'Town', latitude: 9.000123, longitude: 38.000456, label: { kind: 'place', name: 'Town' },
   });
 });

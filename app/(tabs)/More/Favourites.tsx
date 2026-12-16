@@ -1,3 +1,4 @@
+import { localizedPlaceName } from '@/lib/geo/place-label';
 import React, { useCallback, useMemo, useState } from 'react';
 import { ActivityIndicator, StyleSheet, TouchableOpacity, View, ScrollView } from 'react-native';
 import { useQueryClient } from '@tanstack/react-query';
@@ -23,7 +24,8 @@ import { ThemeColors, Fonts, navRailWidth, Radius, Spacing } from '@/lib/theme';
 import { useTheme } from '@/lib/hooks/use-theme';
 
 const FavouritesScreen = () => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const language = i18n?.resolvedLanguage ?? i18n?.language;
   const setLocation = useLocationStore(s => s.setLocation);
   const queryClient = useQueryClient();
   const router = useRouter();
@@ -62,7 +64,7 @@ const FavouritesScreen = () => {
     // preview card — seed the query cache with it under Home's query key
     // so navigating there doesn't re-fetch data we already have.
     queryClient.setQueryData(forecastQueryKey(place.latitude, place.longitude), forecast);
-    setLocation({ name: place.name, lat: place.latitude, lon: place.longitude });
+    setLocation({ name: place.name, lat: place.latitude, lon: place.longitude, label: place.label ?? { kind: 'place', name: place.name, names: place.names } });
     router.push(SCREENS.Home.toString() as Href);
   };
 
@@ -122,7 +124,7 @@ const FavouritesScreen = () => {
                     <LocationRow
                       key={`${place.name}-${place.latitude}-${place.longitude}-${idx}`}
                       id={String(idx)}
-                      district={{ name: place.name, lat: place.latitude, lon: place.longitude }}
+                      district={{ name: localizedPlaceName(place, language), lat: place.latitude, lon: place.longitude }}
                       onPress={(forecast: ForecastRecord) => onSelectPlace(place, forecast)}
                       onErrorChange={onErrorChange}
                       onLoadingChange={onLoadingChange}

@@ -1,7 +1,11 @@
 import geonames from '../../assets/geonames.json'
 import type { Location } from '@/lib/geo/location';
 
+import type { PlaceLabel, PlaceNames } from './place-label';
+
 export type Place = {
+  names?: PlaceNames;
+  label?: PlaceLabel;
   name: string;
   latitude: number;
   longitude: number;

@@ -1,3 +1,4 @@
+import { localizedPlaceName } from '@/lib/geo/place-label';
 import React, { useMemo, useRef, useState } from 'react';
 import { StyleSheet, TouchableOpacity, View, ActivityIndicator } from 'react-native';
 import { Dialog, Portal, Button, Text } from 'react-native-paper';
@@ -26,7 +27,9 @@ type SearchProps = {
 type GPS = "INACTIVE" | "SEARCHING" | "FAILED";
 
 export const Search = ({ setLocation }: SearchProps) => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const language = i18n?.resolvedLanguage ?? i18n?.language;
+  const itemName = (item: { id: number; title: string }) => localizedPlaceName(geonames[item.id] ?? { name: item.title }, language);
   const colors = useTheme();
   const styles = useMemo(() => makeStyles(colors), [colors]);
   const [visible, setVisible] = useState(false);
@@ -87,7 +90,7 @@ export const Search = ({ setLocation }: SearchProps) => {
           suggestionsListTextStyle={styles.textStyle}
           containerStyle={{ zIndex: 1 }}
           inputHeight={48}
-          renderItem={(item: any) => <Text style={{ color: colors.text, fontFamily: Fonts.sans.regular, fontSize: 16, padding: 15, width: '100%', flexGrow: 1, flexShrink: 0 }}>{isNil(item.region) ? item.title : `${item.title}, ${item.region}`}</Text>}
+          renderItem={(item: any) => <Text style={{ color: colors.text, fontFamily: Fonts.sans.regular, fontSize: 16, padding: 15, width: '100%', flexGrow: 1, flexShrink: 0 }}>{isNil(item.region) ? itemName(item) : `${itemName(item)}, ${item.region}`}</Text>}
         />
       </View>
       <Portal>

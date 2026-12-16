@@ -1,3 +1,4 @@
+import { localizedPlaceName } from '@/lib/geo/place-label';
 import React, { JSX, useMemo, useRef, useState } from 'react';
 import { ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
 import { Icon, Text } from 'react-native-paper';
@@ -31,7 +32,9 @@ function isSamePlace(a: Place, b: Place): boolean {
 
 function FavouritePlacesPicker({ initialSelected = [], finishLabel, onFinish, theme = 'light' }: FavouritePlacesPickerProps): JSX.Element {
   const isDark = theme === 'dark';
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const language = i18n?.resolvedLanguage ?? i18n?.language;
+  const itemName = (item: { id: number; title: string }) => localizedPlaceName(geonames[item.id] ?? { name: item.title }, language);
   const themeColors = useTheme();
   // theme='dark' means "onboarding's colored hero", not the app's dark-mode
   // setting — that variant always renders against a fixed dark hero
@@ -89,7 +92,7 @@ function FavouritePlacesPicker({ initialSelected = [], finishLabel, onFinish, th
             containerStyle={{ zIndex: 1 }}
             inputHeight={48}
             renderItem={(item: any) => (
-              <Text style={styles.itemText}>{isNil(item.region) ? item.title : `${item.title}, ${item.region}`}</Text>
+              <Text style={styles.itemText}>{isNil(item.region) ? itemName(item) : `${itemName(item)}, ${item.region}`}</Text>
             )}
           />
         </View>
@@ -101,10 +104,10 @@ function FavouritePlacesPicker({ initialSelected = [], finishLabel, onFinish, th
         <View style={styles.chipRow}>
           {selected.map(place => (
             <View key={`${place.name}-${place.latitude}-${place.longitude}`} style={styles.chip}>
-              <Text style={styles.chipText}>{place.name}</Text>
+              <Text style={styles.chipText}>{localizedPlaceName(place, language)}</Text>
               <TouchableOpacity
                 onPress={() => removePlace(place)}
-                accessibilityLabel={t('places.removeChip', { name: place.name })}
+                accessibilityLabel={t('places.removeChip', { name: localizedPlaceName(place, language) })}
                 hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
               >
                 <Icon source="close" size={16} color={colors.primary} />

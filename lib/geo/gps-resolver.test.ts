@@ -10,7 +10,7 @@ const nearestAt = (km: number) => ({ place: at(km), distanceKm: km });
 
 test.each([[0, 'Town'], [0.99, 'Town'], [1, 'Town'], [1.01, 'Near Town'], [4.99, 'Near Town'], [5, 'Near Town'], [5.01, 'Current Location']])(
   'names a GPS point %s km away without snapping', (km, name) => {
-    expect(resolveGpsPlace(point, nearestAt(km), thresholds, labels)).toEqual({ name, latitude: 0, longitude: 0 });
+    expect(resolveGpsPlace(point, nearestAt(km), thresholds, labels)).toMatchObject({ name, latitude: 0, longitude: 0 });
   },
 );
 test('chooses the nearest place, and handles an empty index', () => {

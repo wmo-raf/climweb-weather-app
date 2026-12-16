@@ -13,6 +13,7 @@ import LastUpdatedFooter from '@/components/LastUpdatedFooter';
 import StatusCard from '@/components/StatusCard';
 
 import { SCREENS } from '@/lib/layout/constants';
+import { useLocationName } from '@/lib/hooks/location-name.hook';
 import { useLocationStore } from '@/lib/store/location.store';
 import { useAlertsQuery } from '@/lib/hooks/alerts.hook';
 import { CAPAlert, alertInLocation } from '@/lib/alerts/providers/cap-alerts/alert';
@@ -42,7 +43,7 @@ const WarningsScreen = () => {
 
   const { data: alerts = [], error: alertsErrorObj, refetch: refetchAlerts } = useAlertsQuery();
   const alertsError = alertsErrorObj?.message;
-  const location = useLocationStore(s => s.name);
+  const location = useLocationName();
   const lat = useLocationStore(s => s.lat);
   const lon = useLocationStore(s => s.lon);
   const hasLocation = !isUndefined(lat) && !isUndefined(lon);

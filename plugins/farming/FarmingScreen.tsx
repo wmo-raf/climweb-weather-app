@@ -21,6 +21,7 @@ import { useAgrometWeekQuery } from './agromet.hook';
 import { useTheme } from '@/lib/hooks/use-theme';
 import { SCREENS } from '@/lib/layout/constants';
 import { depthReadings } from './observations';
+import { useLocationName } from '@/lib/hooks/location-name.hook';
 import { useLocationStore } from '@/lib/store/location.store';
 import { ThemeColors, Fonts, navRailWidth, Spacing } from '@/lib/theme';
 
@@ -35,7 +36,7 @@ export default function FarmingScreen() {
   const styles = useMemo(() => makeStyles(colors), [colors]);
   const isXL = useBreakpoint() === 'xl';
 
-  const location = useLocationStore(s => s.name);
+  const location = useLocationName();
   const lat = useLocationStore(s => s.lat);
   const lon = useLocationStore(s => s.lon);
   const { data: week, isLoading, dataUpdatedAt } = useAgrometWeekQuery(lat, lon);

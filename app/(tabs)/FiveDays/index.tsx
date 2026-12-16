@@ -11,6 +11,7 @@ import FiveDays from '@/components/FiveDays';
 import LastUpdatedFooter from '@/components/LastUpdatedFooter';
 import StatusCard from '@/components/StatusCard';
 
+import { useLocationName } from '@/lib/hooks/location-name.hook';
 import { useLocationStore } from '@/lib/store/location.store';
 import { SCREENS } from '@/lib/layout/constants';
 import { dayHref } from '@/lib/layout/open-day';
@@ -29,7 +30,7 @@ const FiveDaysScreen = () => {
   const styles = useMemo(() => makeStyles(colors), [colors]);
   const isXL = useBreakpoint() === 'xl';
 
-  const location = useLocationStore(s => s.name);
+  const location = useLocationName();
   const lat = useLocationStore(s => s.lat);
   const lon = useLocationStore(s => s.lon);
   const { data: forecast, error: forecastErrorObj, refetch: refetchForecast } = useForecastQuery(lat, lon);
